@@ -1,167 +1,196 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="rose-glamour" data-mode="light">
+<html lang="fr" data-theme="rose-glamour" data-mode="light" data-font="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#d84a7c" />
-  <title>GlowBag — Maquillage &amp; Skincare</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffd6e5'/%3E%3Cstop offset='100%25' stop-color='%23d84a7c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M35 34c0-10 30-10 30 0' stroke='%23f6d379' stroke-width='5' fill='none'/%3E%3Crect x='20' y='34' width='60' height='46' rx='12' fill='%23f8a7c4' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='50' y='65' font-family='Georgia,serif' font-size='22' font-weight='bold' text-anchor='middle' fill='%239b5e00'%3EGB%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="glowbag-version" content="2.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GlowBag" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" id="metaThemeColor" content="#fff3f7" />
+  <title>GlowBag — Ma Trousse Beauté &amp; Skincare</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
+  <link rel="apple-touch-icon" href="./icon.png?v=2" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
-      --bg: #fff3f7;
+      --bg: #fff4f8;
       --bg-grad-1: #ffd4e5;
       --bg-grad-2: #ffe8d6;
       --bg-grad-3: #e8d8ff;
-      --surface: rgba(255, 255, 255, 0.58);
-      --surface-strong: rgba(255, 255, 255, 0.82);
-      --border: rgba(255, 255, 255, 0.8);
-      --text: #2c1b23;
-      --muted: #6e4e5c;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(255, 255, 255, 0.9);
+      --border-soft: rgba(130, 42, 78, 0.13);
+      --text: #2a1820;
+      --muted: #664956;
       --accent: #d84a7c;
       --accent-2: #f08cb0;
       --accent-soft: rgba(216, 74, 124, 0.14);
-      --shadow: 0 12px 32px rgba(130, 42, 78, 0.12);
-      --radius: 22px;
+      --shadow: 0 12px 30px rgba(130, 42, 78, 0.11);
+      --radius: 24px;
       --danger: #d93b52;
-      --ok: #1d9a6c;
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.13);
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --font-scale: 1;
     }
 
+    [data-font="large"] { --font-scale: 1.15; }
+
     [data-mode="dark"] {
-      --bg: #140c11;
+      --bg: #160e13;
       --bg-grad-1: #4b1830;
       --bg-grad-2: #2f1a3d;
       --bg-grad-3: #1b2838;
-      --surface: rgba(34, 20, 29, 0.62);
-      --surface-strong: rgba(44, 26, 37, 0.88);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f9eef3;
-      --muted: #c9a9b7;
+      --surface: rgba(38, 23, 33, 0.78);
+      --surface-strong: rgba(50, 31, 43, 0.94);
+      --border: rgba(255, 255, 255, 0.15);
+      --border-soft: rgba(255, 255, 255, 0.13);
+      --text: #fdf2f6;
+      --muted: #d3b5c2;
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.15);
     }
 
-    /* 16 Thèmes */
-    [data-theme="rose-glamour"] { --accent:#d84a7c; --accent-2:#f08cb0; --accent-soft:rgba(216,74,124,.15); --bg-grad-1:#ffd0e2; --bg-grad-2:#ffe4ec; --bg-grad-3:#f5d0fe; }
-    [data-theme="baby-pink"] { --accent:#ec7da7; --accent-2:#f7b6cf; --accent-soft:rgba(236,125,167,.16); --bg-grad-1:#ffe2ee; --bg-grad-2:#fff0f5; --bg-grad-3:#fce7f3; }
-    [data-theme="framboise"] { --accent:#be185d; --accent-2:#ec4899; --accent-soft:rgba(190,24,93,.15); --bg-grad-1:#fbcfe8; --bg-grad-2:#fecdd3; --bg-grad-3:#e9d5ff; }
-    [data-theme="cerise-velvet"] { --accent:#9f1239; --accent-2:#e11d48; --accent-soft:rgba(159,18,57,.15); --bg-grad-1:#fecdd3; --bg-grad-2:#fda4af; --bg-grad-3:#f5d0fe; }
-    [data-theme="lavande"] { --accent:#7c3aed; --accent-2:#a78bfa; --accent-soft:rgba(124,58,237,.15); --bg-grad-1:#ddd6fe; --bg-grad-2:#e9d5ff; --bg-grad-3:#dbeafe; }
-    [data-theme="lilac-mist"] { --accent:#9333ea; --accent-2:#c084fc; --accent-soft:rgba(147,51,234,.14); --bg-grad-1:#f3e8ff; --bg-grad-2:#fae8ff; --bg-grad-3:#e0e7ff; }
-    [data-theme="prune-royal"] { --accent:#6b21a8; --accent-2:#a855f7; --accent-soft:rgba(107,33,168,.16); --bg-grad-1:#e9d5ff; --bg-grad-2:#d8b4fe; --bg-grad-3:#fbcfe8; }
-    [data-theme="champagne-gold"] { --accent:#b8860b; --accent-2:#e3b94f; --accent-soft:rgba(184,134,11,.15); --bg-grad-1:#fef3c7; --bg-grad-2:#fde68a; --bg-grad-3:#ffedd5; }
-    [data-theme="nude-chic"] { --accent:#a47160; --accent-2:#cfa08f; --accent-soft:rgba(164,113,96,.16); --bg-grad-1:#f5e6df; --bg-grad-2:#ede0d4; --bg-grad-3:#f3e5f5; }
-    [data-theme="moka-latte"] { --accent:#7f4f24; --accent-2:#b08968; --accent-soft:rgba(127,79,36,.15); --bg-grad-1:#e6ccb2; --bg-grad-2:#ede0d4; --bg-grad-3:#ddb892; }
-    [data-theme="peche-coral"] { --accent:#ea580c; --accent-2:#fb923c; --accent-soft:rgba(234,88,12,.14); --bg-grad-1:#ffedd5; --bg-grad-2:#fed7aa; --bg-grad-3:#fce7f3; }
-    [data-theme="sunset-glow"] { --accent:#e11d48; --accent-2:#fb923c; --accent-soft:rgba(225,29,72,.14); --bg-grad-1:#fecdd3; --bg-grad-2:#fed7aa; --bg-grad-3:#fef08a; }
-    [data-theme="emeraude"] { --accent:#059669; --accent-2:#34d399; --accent-soft:rgba(5,150,105,.14); --bg-grad-1:#d1fae5; --bg-grad-2:#a7f3d0; --bg-grad-3:#e0f2fe; }
-    [data-theme="matcha-sage"] { --accent:#557a46; --accent-2:#8aa87c; --accent-soft:rgba(85,122,70,.16); --bg-grad-1:#e2ebd8; --bg-grad-2:#f0f5e8; --bg-grad-3:#d7e3fc; }
-    [data-theme="bleu-glacier"] { --accent:#0284c7; --accent-2:#38bdf8; --accent-soft:rgba(2,132,199,.14); --bg-grad-1:#e0f2fe; --bg-grad-2:#bae6fd; --bg-grad-3:#e0e7ff; }
-    [data-theme="obsidian-mono"] { --accent:#334155; --accent-2:#64748b; --accent-soft:rgba(51,65,85,.15); --bg-grad-1:#e2e8f0; --bg-grad-2:#cbd5e1; --bg-grad-3:#f1f5f9; }
+    /* 16 Thèmes avec paillettes assorties */
+    [data-theme="rose-glamour"] { --accent:#d84a7c; --accent-2:#f494b8; --accent-soft:rgba(216,74,124,.15); --bg-grad-1:#ffd0e2; --bg-grad-2:#ffe4ec; --bg-grad-3:#f5d0fe; }
+    [data-theme="baby-pink"] { --accent:#e06694; --accent-2:#f7b4cd; --accent-soft:rgba(224,102,148,.16); --bg-grad-1:#ffe2ee; --bg-grad-2:#fff0f5; --bg-grad-3:#fce7f3; }
+    [data-theme="framboise"] { --accent:#be185d; --accent-2:#f472b6; --accent-soft:rgba(190,24,93,.15); --bg-grad-1:#fbcfe8; --bg-grad-2:#fecdd3; --bg-grad-3:#e9d5ff; }
+    [data-theme="cerise-velvet"] { --accent:#9f1239; --accent-2:#fb7185; --accent-soft:rgba(159,18,57,.15); --bg-grad-1:#fecdd3; --bg-grad-2:#fda4af; --bg-grad-3:#f5d0fe; }
+    [data-theme="lavande"] { --accent:#7c3aed; --accent-2:#b794f4; --accent-soft:rgba(124,58,237,.15); --bg-grad-1:#ddd6fe; --bg-grad-2:#e9d5ff; --bg-grad-3:#dbeafe; }
+    [data-theme="lilac-mist"] { --accent:#9333ea; --accent-2:#d8b4fe; --accent-soft:rgba(147,51,234,.15); --bg-grad-1:#f3e8ff; --bg-grad-2:#fae8ff; --bg-grad-3:#e0e7ff; }
+    [data-theme="prune-royal"] { --accent:#6b21a8; --accent-2:#c084fc; --accent-soft:rgba(107,33,168,.16); --bg-grad-1:#e9d5ff; --bg-grad-2:#d8b4fe; --bg-grad-3:#fbcfe8; }
+    [data-theme="champagne-gold"] { --accent:#b5810a; --accent-2:#f3ca52; --accent-soft:rgba(181,129,10,.15); --bg-grad-1:#fef3c7; --bg-grad-2:#fde68a; --bg-grad-3:#ffedd5; }
+    [data-theme="nude-chic"] { --accent:#9e6b5b; --accent-2:#d7a999; --accent-soft:rgba(158,107,91,.16); --bg-grad-1:#f5e6df; --bg-grad-2:#ede0d4; --bg-grad-3:#f3e5f5; }
+    [data-theme="moka-latte"] { --accent:#7f4f24; --accent-2:#c69c72; --accent-soft:rgba(127,79,36,.16); --bg-grad-1:#e6ccb2; --bg-grad-2:#ede0d4; --bg-grad-3:#ddb892; }
+    [data-theme="peche-coral"] { --accent:#e0560e; --accent-2:#fca560; --accent-soft:rgba(224,86,14,.15); --bg-grad-1:#ffedd5; --bg-grad-2:#fed7aa; --bg-grad-3:#fce7f3; }
+    [data-theme="sunset-glow"] { --accent:#e11d48; --accent-2:#fb923c; --accent-soft:rgba(225,29,72,.15); --bg-grad-1:#fecdd3; --bg-grad-2:#fed7aa; --bg-grad-3:#fef08a; }
+    [data-theme="emeraude"] { --accent:#059669; --accent-2:#34d399; --accent-soft:rgba(5,150,105,.15); --bg-grad-1:#d1fae5; --bg-grad-2:#a7f3d0; --bg-grad-3:#e0f2fe; }
+    [data-theme="matcha-sage"] { --accent:#4c723e; --accent-2:#8bb07c; --accent-soft:rgba(76,114,62,.16); --bg-grad-1:#e2ebd8; --bg-grad-2:#f0f5e8; --bg-grad-3:#d7e3fc; }
+    [data-theme="bleu-glacier"] { --accent:#0284c7; --accent-2:#56c4f8; --accent-soft:rgba(2,132,199,.15); --bg-grad-1:#e0f2fe; --bg-grad-2:#bae6fd; --bg-grad-3:#e0e7ff; }
+    [data-theme="obsidian-mono"] { --accent:#334155; --accent-2:#94a3b8; --accent-soft:rgba(51,65,85,.15); --bg-grad-1:#e2e8f0; --bg-grad-2:#cbd5e1; --bg-grad-3:#f1f5f9; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text); overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      overflow-x: hidden; max-width: 100vw; touch-action: pan-y;
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.45;
+    }
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* Animated Liquid Glass Background */
+    /* Fond Liquid Glass + Paillettes douces de la couleur du thème */
     .bg-blobs {
-      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-      background: radial-gradient(circle at 15% 15%, var(--bg-grad-1), transparent 48%),
-                  radial-gradient(circle at 85% 20%, var(--bg-grad-2), transparent 45%),
-                  radial-gradient(circle at 50% 90%, var(--bg-grad-3), transparent 55%),
+      position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+      background: radial-gradient(circle at 15% 12%, var(--bg-grad-1), transparent 50%),
+                  radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 48%),
+                  radial-gradient(circle at 50% 92%, var(--bg-grad-3), transparent 55%),
                   var(--bg);
     }
-    .blob {
-      position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55;
-      animation: float 16s ease-in-out infinite alternate;
+    .glitter-layer {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
     }
-    .blob.b1 { width: 320px; height: 320px; background: var(--bg-grad-1); top: -80px; left: -60px; }
-    .blob.b2 { width: 360px; height: 360px; background: var(--bg-grad-2); bottom: -100px; right: -80px; animation-delay: -5s; }
-    .blob.b3 { width: 260px; height: 260px; background: var(--bg-grad-3); top: 40%; left: 30%; animation-delay: -9s; }
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(35px, -25px) scale(1.12); }
+    .g-sparkle {
+      position: absolute;
+      width: var(--sz, 8px); height: var(--sz, 8px);
+      background: radial-gradient(circle, #ffffff 0%, var(--accent-2) 55%, transparent 72%);
+      border-radius: 50%;
+      opacity: .55;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
+      animation-delay: var(--del, 0s);
+    }
+    @keyframes twinkle {
+      0% { transform: scale(.55) rotate(0deg); opacity: .22; }
+      100% { transform: scale(1.25) rotate(45deg); opacity: .88; }
     }
 
-    /* Liquid Glass Surfaces & Buttons */
+    /* Cartes & Boutons */
     .glass {
       background: var(--surface);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+      box-shadow: var(--shadow);
       border-radius: var(--radius);
     }
     .btn {
-      position: relative; overflow: hidden; border: 1px solid var(--border);
-      border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 600;
-      cursor: pointer; color: var(--text); background: var(--surface-strong);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 6px 18px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.7);
-      transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background .2s ease;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 10px 16px;
+      min-height: 44px;
+      font-size: calc(13.5px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface-strong);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+      transition: transform .15s ease, background .15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit;
     }
-    .btn::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%);
-      transform: translateX(-120%); transition: transform .55s ease;
-    }
-    .btn:hover::after { transform: translateX(120%); }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,.12); }
-    .btn:active { transform: scale(.94); }
+    .btn:active { transform: scale(.96); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: rgba(255,255,255,.45);
-      box-shadow: 0 8px 22px var(--accent-soft), inset 0 1px 0 rgba(255,255,255,.5);
+      color: #fff; border-color: rgba(255,255,255,.35);
+      box-shadow: 0 8px 20px var(--accent-soft);
     }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
     .btn-danger { color: var(--danger); }
-    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 50%; padding: 0; font-size: 18px;
-    }
+    .btn-sm { padding: 8px 13px; min-height: 38px; font-size: calc(12.5px * var(--font-scale)); }
+    .icon-btn { width: 42px; height: 42px; min-height: 42px; border-radius: 50%; padding: 0; font-size: 17px; }
 
     input, select, textarea {
-      width: 100%; padding: 11px 14px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--surface-strong);
-      color: var(--text); font-size: 14px; outline: none; font-family: inherit;
-      transition: border-color .2s, box-shadow .2s;
+      width: 100%; padding: 11px 14px; border-radius: 16px; min-height: 46px;
+      border: 1.5px solid var(--border-soft); background: var(--surface-strong);
+      color: var(--text); font-size: 16px; outline: none; font-family: inherit;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+    label { display: block; font-size: calc(13px * var(--font-scale)); font-weight: 700; color: var(--muted); margin: 11px 0 5px; }
 
-    /* Auth Screen */
+    /* Écran de connexion Cloud (facile & pailleté) */
     #authScreen {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 18px;
     }
-    .auth-card { width: 100%; max-width: 410px; padding: 28px 24px; text-align: center; }
-    .app-logo { width: 78px; height: 78px; margin: 0 auto 12px; border-radius: 22px; box-shadow: 0 10px 26px var(--accent-soft); display: block; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 14px; background: var(--accent-soft); padding: 5px; border-radius: 999px; }
-    .auth-tab { border: none; background: transparent; padding: 9px; border-radius: 999px; font-weight: 700; font-size: 13.5px; color: var(--muted); cursor: pointer; transition: .2s; }
+    .auth-card { width: 100%; max-width: 420px; padding: 26px 22px; text-align: center; }
+    .auth-logo-wrap { width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 26px var(--accent-soft); }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 0 12px; background: var(--accent-soft); padding: 5px; border-radius: 999px; }
+    .auth-tab { border: none; background: transparent; padding: 10px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer; font-family: inherit; }
     .auth-tab.active { background: var(--surface-strong); color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
     .pw-wrap { position: relative; }
-    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: var(--muted); }
-    .auth-error { color: var(--danger); font-size: 13px; margin: 10px 0 0; min-height: 18px; font-weight: 600; }
+    .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; padding: 6px; }
+    .auth-error { color: var(--danger); font-size: 13px; margin: 8px 0 0; min-height: 18px; font-weight: 700; }
 
     /* App Layout */
-    #appScreen { display: none; min-height: 100vh; }
-    .layout { display: flex; min-height: 100vh; }
+    #appScreen { display: none; min-height: 100dvh; }
+    .layout { display: flex; min-height: 100dvh; }
     .sidebar {
-      width: 245px; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;
-      position: sticky; top: 0; height: 100vh; border-radius: 0 26px 26px 0;
+      width: 260px; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: sticky; top: 0; height: 100vh; border-radius: 0 28px 28px 0;
     }
-    .brand-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; }
-    .brand-row svg { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
-    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: .3px; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
+    .brand-row { display: flex; align-items: center; gap: 11px; padding: 6px 6px 14px; }
+    .brand-logo-box { width: 46px; height: 46px; border-radius: 14px; overflow: hidden; flex-shrink: 0; box-shadow: 0 6px 16px var(--accent-soft); }
+    .brand-title { font-weight: 900; font-size: 20px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
     .nav-item {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 11px 14px; border-radius: 16px; border: 1px solid transparent;
-      background: transparent; color: var(--text); font-weight: 600; font-size: 14px;
-      cursor: pointer; transition: .2s; text-align: left; width: 100%;
+      gap: 10px; padding: 12px 14px; border-radius: 18px; border: 1px solid transparent;
+      background: transparent; color: var(--text); font-weight: 700; font-size: calc(14px * var(--font-scale));
+      cursor: pointer; transition: .18s; text-align: left; width: 100%; font-family: inherit;
     }
     .nav-item:hover { background: var(--accent-soft); }
     .nav-item.active {
@@ -169,182 +198,297 @@
       color: #fff; box-shadow: 0 8px 18px var(--accent-soft);
     }
     .badge {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent);
     }
     .nav-item.active .badge { background: rgba(255,255,255,.28); color: #fff; }
 
-    .main { flex: 1; padding: 18px 22px 96px; max-width: 1150px; margin: 0 auto; width: 100%; }
+    .main { flex: 1; padding: 16px 22px 115px; max-width: 1160px; margin: 0 auto; width: 100%; }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-bottom: 18px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap;
     }
-    .topbar-left h1 { margin: 0; font-size: 23px; font-weight: 800; }
-    .topbar-left p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-logo-box { width: 42px; height: 42px; border-radius: 13px; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px var(--accent-soft); display: none; }
+    .topbar-left h1 { margin: 0; font-size: calc(22px * var(--font-scale)); font-weight: 900; }
+    .topbar-left p { margin: 2px 0 0; font-size: calc(13px * var(--font-scale)); color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .sync-pill {
-      font-size: 11.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px;
-      background: var(--surface-strong); border: 1px solid var(--border); color: var(--muted);
+      font-size: 11.5px; font-weight: 800; padding: 6px 11px; border-radius: 999px;
+      background: var(--ok-soft); color: var(--ok);
     }
 
-    /* Realistic Quilted Trousse */
-    .trousse-wrap { display: flex; flex-direction: column; align-items: center; margin: 6px 0 22px; }
+    /* TROUSSE MATELASSÉE À PAILLETTES SCINTILLANTES */
+    .trousse-wrap { display: flex; flex-direction: column; align-items: center; margin: 4px 0 18px; }
     .trousse {
-      position: relative; width: 100%; max-width: 440px; height: 220px;
+      position: relative; width: 100%; max-width: 470px; height: 210px;
       border-radius: 30px 30px 38px 38px; cursor: pointer;
       background:
-        repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(-45deg, rgba(0,0,0,.07) 0 1px, transparent 1px 28px),
-        linear-gradient(150deg, var(--accent-2), var(--accent));
-      box-shadow: 0 22px 45px var(--accent-soft), inset 0 2px 12px rgba(255,255,255,.5), inset 0 -10px 24px rgba(0,0,0,.22);
-      border: 2px solid rgba(255,255,255,.45);
-      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+        radial-gradient(circle at 18% 28%, rgba(255,255,255,.85) 0 1.8px, transparent 2.4px),
+        radial-gradient(circle at 72% 24%, rgba(255,244,196,.95) 0 2.1px, transparent 2.8px),
+        radial-gradient(circle at 36% 74%, rgba(255,255,255,.8) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 84% 68%, rgba(255,244,196,.9) 0 2px, transparent 2.8px),
+        radial-gradient(circle at 52% 40%, rgba(255,255,255,.75) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 12% 76%, rgba(255,244,196,.85) 0 1.8px, transparent 2.4px),
+        radial-gradient(circle at 90% 34%, rgba(255,255,255,.85) 0 1.7px, transparent 2.3px),
+        repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 1px, transparent 1px 26px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,.08) 0 1px, transparent 1px 26px),
+        linear-gradient(145deg, var(--accent-2), var(--accent));
+      background-size: 95px 95px, 110px 110px, 85px 85px, 120px 120px, 75px 75px, 100px 100px, 90px 90px, auto, auto, auto;
+      box-shadow: 0 20px 42px var(--accent-soft), inset 0 2px 14px rgba(255,255,255,.55), inset 0 -10px 24px rgba(0,0,0,.22);
+      border: 2px solid rgba(255,255,255,.55);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
       display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
       overflow: hidden;
     }
-    .trousse:hover { transform: translateY(-4px) scale(1.015); }
+    .trousse::after {
+      content: ""; position: absolute; inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+      animation: shimmerSweep 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerSweep {
+      0%, 100% { transform: translateX(-65%); }
+      50% { transform: translateX(65%); }
+    }
+    .trousse:hover { transform: translateY(-3px) scale(1.01); }
     .trousse-zipper {
-      position: absolute; top: 18px; left: 18px; right: 18px; height: 10px; border-radius: 999px;
-      background: repeating-linear-gradient(90deg, #f7df94 0 5px, #b88924 5px 8px);
+      position: absolute; top: 18px; left: 20px; right: 20px; height: 10px; border-radius: 999px;
+      background: repeating-linear-gradient(90deg, #fff1b8 0 5px, #c49226 5px 8px);
       box-shadow: 0 2px 6px rgba(0,0,0,.28);
     }
     .trousse-pull {
-      position: absolute; top: 11px; left: 26px; width: 30px; height: 24px; border-radius: 9px;
-      background: linear-gradient(135deg, #fff0b8, #d4a135);
-      box-shadow: 0 4px 10px rgba(0,0,0,.3);
+      position: absolute; top: 11px; left: 26px; width: 32px; height: 24px; border-radius: 9px;
+      background: linear-gradient(135deg, #fff6cc, #d4a135);
+      box-shadow: 0 4px 10px rgba(0,0,0,.32);
       transition: left .55s cubic-bezier(.34,1.56,.64,1);
     }
     .trousse.open .trousse-pull { left: calc(100% - 58px); }
-    .trousse-plate {
-      padding: 10px 26px; border-radius: 16px;
-      background: rgba(255,255,255,.18); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,.5); text-align: center;
+    .trousse-star {
+      position: absolute; font-size: 18px; opacity: .9;
+      animation: twinkle 2.4s ease-in-out infinite alternate;
+      pointer-events: none;
     }
-    .trousse-plate .gb { font-family: Georgia, serif; font-size: 26px; font-weight: bold; letter-spacing: 3px; text-shadow: 0 2px 6px rgba(0,0,0,.2); }
-    .trousse-plate .hint { font-size: 12px; opacity: .92; margin-top: 3px; }
+    .trousse-plate {
+      position: relative; z-index: 2;
+      padding: 11px 26px; border-radius: 18px;
+      background: rgba(255,255,255,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,.55); text-align: center;
+    }
+    .trousse-plate .gb { font-family: Georgia, serif; font-size: 26px; font-weight: bold; letter-spacing: 3px; text-shadow: 0 2px 8px rgba(0,0,0,.22); }
+    .trousse-plate .hint { font-size: 12.5px; font-weight: 700; opacity: .96; margin-top: 3px; }
 
-    /* Grids & Cards */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .stat-card { padding: 14px 16px; }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    /* Sous-onglets segmentés */
+    .seg-bar {
+      display: inline-grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px;
+      border-radius: 999px; margin-bottom: 14px; width: 100%; max-width: 460px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); border-radius: 999px;
+      padding: 10px 14px; font-weight: 800; font-size: calc(13.5px * var(--font-scale));
+      cursor: pointer; transition: .18s; font-family: inherit;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; box-shadow: 0 6px 14px var(--accent-soft);
+    }
 
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+    /* Bandeaux & Stats */
+    .hero-banner {
+      padding: 18px 20px; margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-radius: 26px;
+      box-shadow: 0 14px 30px var(--accent-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .hero-banner h2 { margin: 0; font-size: calc(19px * var(--font-scale)); font-weight: 900; }
+    .hero-banner p { margin: 4px 0 0; font-size: calc(13.5px * var(--font-scale)); opacity: .95; }
+    .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hero-pill {
+      background: rgba(255,255,255,.22); backdrop-filter: blur(8px);
+      padding: 8px 14px; border-radius: 16px; font-size: calc(13px * var(--font-scale)); font-weight: 800;
+    }
+
+    /* Pills & Grilles */
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 15px; }
     .pill {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: .18s;
+      border: 1.5px solid var(--border-soft); background: var(--surface-strong); color: var(--text);
+      padding: 8px 14px; min-height: 40px; border-radius: 999px;
+      font-size: calc(13px * var(--font-scale)); font-weight: 700;
+      cursor: pointer; transition: .15s; font-family: inherit;
     }
     .pill.active { background: var(--accent); color: #fff; border-color: transparent; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+    .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 11px; }
+    .brand-card { padding: 14px 12px; text-align: center; cursor: pointer; transition: transform .18s; }
+    .brand-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .brand-card .b-name { font-weight: 800; font-size: calc(14.5px * var(--font-scale)); }
+    .brand-card .b-seg { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .brand-card .b-cnt { font-size: 12px; color: var(--accent); font-weight: 800; margin-top: 6px; }
+
     .product-card { padding: 14px; display: flex; flex-direction: column; gap: 9px; position: relative; }
-    .prod-img {
-      height: 118px; border-radius: 16px; background: var(--accent-soft);
+    .prod-visual {
+      position: relative; height: 152px; border-radius: 18px;
+      background: linear-gradient(145deg, var(--surface-strong), var(--accent-soft));
+      border: 1px solid var(--border-soft);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    .prod-img img { width: 100%; height: 100%; object-fit: cover; }
-    .prod-brand { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent); letter-spacing: .5px; }
-    .prod-name { font-size: 15px; font-weight: 700; margin: 0; }
-    .prod-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
-    .star-btn {
-      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--surface-strong); cursor: pointer;
-      font-size: 16px; transition: transform .2s;
+    .prod-visual img { width: 100%; height: 100%; object-fit: cover; }
+    .price-tag {
+      position: absolute; bottom: 8px; right: 8px;
+      background: var(--surface-strong); color: var(--text);
+      border: 1px solid var(--border-soft);
+      padding: 4px 11px; border-radius: 999px;
+      font-size: calc(13.5px * var(--font-scale)); font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,.12);
     }
-    .star-btn:active { transform: scale(1.3); }
-    .prod-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
-    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); padding: 3px 6px; border-radius: 999px; }
-    .qty-ctrl button { width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--surface-strong); color: var(--text); font-weight: 800; cursor: pointer; }
+    .sens-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(255, 240, 246, 0.94); color: #be185d;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+    }
+    .dupe-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 11.5px; font-weight: 800;
+    }
+    .star-btn {
+      position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border-soft); background: var(--surface-strong); cursor: pointer;
+      font-size: 17px; display: flex; align-items: center; justify-content: center;
+    }
+    .prod-brand { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: .5px; }
+    .prod-name { font-size: calc(15.5px * var(--font-scale)); font-weight: 800; margin: 0; line-height: 1.25; }
+    .prod-desc { font-size: calc(12.8px * var(--font-scale)); color: var(--muted); margin: 0; line-height: 1.4; }
+    .prod-meta { font-size: calc(12px * var(--font-scale)); color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); display: inline-block; }
 
-    .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 11px; }
-    .brand-card { padding: 14px 12px; text-align: center; cursor: pointer; transition: transform .2s; }
-    .brand-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .brand-card .b-name { font-weight: 700; font-size: 14px; }
-    .brand-card .b-seg { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .brand-card .b-cnt { font-size: 11.5px; color: var(--accent); font-weight: 700; margin-top: 6px; }
+    .prod-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: auto; padding-top: 6px; flex-wrap: wrap;
+    }
+    .qty-ctrl {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent-soft); padding: 4px 7px; border-radius: 999px;
+    }
+    .qty-ctrl button {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: var(--surface-strong); color: var(--text); font-size: 17px; font-weight: 900; cursor: pointer;
+    }
 
-    .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
-    .empty .emoji { font-size: 40px; margin-bottom: 10px; }
+    /* Routine & Astuces */
+    .routine-grid, .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .routine-card, .tip-card { padding: 17px; }
+    .routine-card h3, .tip-card h3 { margin: 0 0 11px; font-size: calc(16.5px * var(--font-scale)); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-item {
+      display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px;
+      border-radius: 16px; background: var(--surface-strong); border: 1.5px solid var(--border-soft);
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .step-item.done { border-color: var(--ok); background: var(--ok-soft); }
+    .step-check {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px;
+    }
+    .step-item.done .step-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .step-title { font-weight: 800; font-size: calc(14px * var(--font-scale)); }
+    .step-tip { font-size: calc(12.5px * var(--font-scale)); color: var(--muted); margin-top: 2px; }
+    .tip-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .tip-list li { font-size: calc(13.2px * var(--font-scale)); padding: 9px 12px; border-radius: 14px; background: var(--surface-strong); }
+    .sos-box { padding: 16px 18px; margin-bottom: 18px; border-radius: 22px; background: var(--warn-soft); border: 1.5px solid rgba(217, 119, 6, 0.3); }
 
-    /* Looks & Arrows Studio */
+    /* Looks */
     .look-stage {
-      position: relative; width: 100%; max-width: 500px; margin: 14px auto;
+      position: relative; width: 100%; max-width: 480px; margin: 14px auto;
       border-radius: 22px; overflow: hidden; background: var(--surface-strong);
-      border: 1px solid var(--border); aspect-ratio: 4/5; cursor: crosshair;
+      border: 1.5px solid var(--border-soft); aspect-ratio: 4/5; cursor: crosshair;
       display: flex; align-items: center; justify-content: center;
     }
     .look-stage img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .look-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .look-tag {
-      position: absolute; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; background: var(--surface-strong); color: var(--text);
-      border: 1px solid var(--accent); box-shadow: 0 6px 14px rgba(0,0,0,.18);
-      max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      position: absolute; transform: translate(-50%, -50%); padding: 6px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: var(--surface-strong); color: var(--text);
+      border: 1.5px solid var(--accent); box-shadow: 0 6px 14px rgba(0,0,0,.18);
+      max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Modals */
+    /* Modales */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 10, 16, 0.45);
+      position: fixed; inset: 0; background: rgba(20, 10, 16, 0.5);
       backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
+      padding: 14px; z-index: 100;
     }
     .modal-backdrop.show { display: flex; }
-    .modal { width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto; padding: 22px; }
-    .modal h2 { margin: 0 0 12px; font-size: 19px; }
+    .modal {
+      width: 100%; max-width: 490px; max-height: 90dvh; overflow-y: auto; padding: 20px;
+      background: var(--surface-strong); border-radius: 26px; border: 1px solid var(--border);
+    }
+    .modal h2 { margin: 0 0 12px; font-size: calc(19px * var(--font-scale)); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Theme Grid */
+    /* Grille des 16 thèmes avec mini-icône pailletée */
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 12px; }
     .theme-chip {
-      display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 14px;
-      border: 1px solid var(--border); background: var(--surface-strong); cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text);
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px;
+      border: 1.5px solid var(--border-soft); background: var(--surface); cursor: pointer;
+      font-size: 13px; font-weight: 700; color: var(--text); font-family: inherit; text-align: left;
     }
-    .theme-chip.active { border: 2px solid var(--accent); }
-    .theme-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,.7); }
+    .theme-chip.active { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .theme-mini-ico { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0,0,0,.15); }
 
-    /* Mobile Bottom Nav & FAB */
+    .empty { text-align: center; padding: 36px 20px; color: var(--muted); }
+    .empty .emoji { font-size: 42px; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
+      background: #1f161b; color: #fff; padding: 12px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 800; box-shadow: 0 12px 28px rgba(0,0,0,.28);
+      opacity: 0; pointer-events: none; transition: .22s ease; z-index: 200;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Barre basse mobile : 6 boutons bien lisibles */
     .bottom-nav { display: none; }
-    .fab {
-      position: fixed; right: 20px; bottom: 24px; z-index: 40;
-      padding: 14px 20px; font-size: 14.5px;
-    }
-
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .sidebar { display: none; }
-      .main { padding: 14px 14px 110px; }
+      .mobile-logo-box { display: block; }
+      .main { padding: 12px 12px 112px; }
       .bottom-nav {
-        position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 50;
-        display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
-        padding: 7px 6px; border-radius: 24px;
+        position: fixed; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; right: 8px; z-index: 50;
+        display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+        padding: 6px 4px; border-radius: 26px;
       }
       .bnav-btn {
         border: none; background: transparent; color: var(--muted); border-radius: 16px;
-        padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-        font-size: 9.5px; font-weight: 700; cursor: pointer;
+        padding: 7px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        font-size: 10px; font-weight: 800; cursor: pointer; font-family: inherit;
       }
-      .bnav-btn span.ico { font-size: 17px; }
+      .bnav-btn span.ico { font-size: 19px; line-height: 1; }
       .bnav-btn.active { background: var(--accent-soft); color: var(--accent); }
-      .fab { bottom: 82px; right: 16px; padding: 12px 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 560px) and (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
-  <div class="bg-blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <div class="bg-blobs"></div>
+  <div class="glitter-layer" id="glitterLayer"></div>
 
-  <!-- AUTH SCREEN (Username + Password only, NO Quick Demo) -->
+  <!-- =============================================================== -->
+  <!-- ÉCRAN DE CONNEXION CLOUD (SYNCHRO MULTI-APPAREILS)              -->
+  <!-- =============================================================== -->
   <section id="authScreen">
     <div class="glass auth-card">
-      <svg class="app-logo" viewBox="0 0 100 100" aria-label="GlowBag Logo">
-        <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd6e5"/><stop offset="100%" stop-color="#d84a7c"/></linearGradient></defs>
-        <rect width="100" height="100" rx="26" fill="url(#lg1)"/>
-        <path d="M35 35c0-11 30-11 30 0" stroke="#f6d379" stroke-width="5" fill="none"/>
-        <rect x="19" y="35" width="62" height="46" rx="13" fill="#f8a7c4" stroke="#fff" stroke-width="2.5"/>
-        <text x="50" y="65" font-family="Georgia,serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#8d5200">GB</text>
-      </svg>
-      <h1 style="margin:0;font-size:24px;font-weight:800;">GlowBag</h1>
-      <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Ta trousse Maquillage &amp; Skincare</p>
+      <div class="auth-logo-wrap" id="authLogoSlot"></div>
+      <h1 style="margin:0;font-size:26px;font-weight:900;">GlowBag ✨</h1>
+      <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Ta trousse Beauté &amp; Skincare synchronisée sur tous tes appareils</p>
 
       <div class="auth-tabs">
         <button class="auth-tab active" type="button" onclick="setAuthMode('login')">Se connecter</button>
@@ -352,52 +496,72 @@
       </div>
 
       <form id="authForm" onsubmit="handleAuth(event)">
-        <label style="text-align:left;">Nom d'utilisateur</label>
-        <input id="authUser" type="text" placeholder="Ex : clara" required autocomplete="username" />
-        <label style="text-align:left;">Mot de passe</label>
+        <div id="authNameWrap" style="display:none;">
+          <label style="text-align:left;">Ton prénom</label>
+          <input id="authName" type="text" placeholder="Ex : Maman, Sophie..." />
+        </div>
+        <label style="text-align:left;">Ton numéro de téléphone ou ton email</label>
+        <input id="authIdent" type="text" placeholder="Ex : 0470 12 34 56 ou email@..." required autocomplete="username" />
+        <label style="text-align:left;">Mot de passe (min. 6 caractères)</label>
         <div class="pw-wrap">
-          <input id="authPass" type="password" placeholder="Minimum 6 caractères" required autocomplete="current-password" />
-          <button type="button" class="pw-toggle" onclick="togglePw()" title="Afficher / masquer">👁️</button>
+          <input id="authPass" type="password" placeholder="Choisis un mot de passe simple" required minlength="6" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" onclick="togglePw()" title="Voir le mot de passe">👁️</button>
         </div>
         <div class="auth-error" id="authError"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;" id="authSubmitBtn">Se connecter</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;" id="authSubmitBtn">✨ Ouvrir ma trousse</button>
       </form>
-      <p style="font-size:11px;color:var(--muted);margin-top:14px;" id="cloudHint">Mode local actif — ajoute tes clés Firebase dans le code pour synchroniser sur tous tes appareils.</p>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-sm" style="background:transparent;border:none;color:var(--accent);box-shadow:none;" onclick="continueOffline()">Continuer sans compte (sur cet appareil)</button>
+        <p style="font-size:11.5px;color:var(--muted);margin:0;">☁️ Avec un compte, ta trousse et tes courses te suivent sur téléphone, tablette et ordinateur !</p>
+      </div>
     </div>
   </section>
 
-  <!-- MAIN APP -->
+  <!-- =============================================================== -->
+  <!-- APPLICATION PRINCIPALE                                          -->
+  <!-- =============================================================== -->
   <section id="appScreen">
     <div class="layout">
+      <!-- Menu latéral Mac / iPad -->
       <aside class="glass sidebar">
         <div class="brand-row">
-          <svg viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#d84a7c"/><path d="M35 35c0-11 30-11 30 0" stroke="#f6d379" stroke-width="5" fill="none"/><rect x="19" y="35" width="62" height="46" rx="13" fill="#f8a7c4" stroke="#fff" stroke-width="2.5"/><text x="50" y="65" font-family="Georgia,serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#8d5200">GB</text></svg>
-          <div><div class="brand-title">GlowBag</div><div class="brand-sub" id="sideUser">Compte</div></div>
+          <div class="brand-logo-box" id="sideLogoSlot"></div>
+          <div style="min-width:0;">
+            <div class="brand-title">GlowBag</div>
+            <div class="brand-sub" id="sideGreeting">Ma Trousse ✨</div>
+          </div>
         </div>
+
         <button class="nav-item active" data-tab="trousse" onclick="goTab('trousse')"><span>👜 Trousse</span><span class="badge" id="bdg-trousse">0</span></button>
         <button class="nav-item" data-tab="skincare" onclick="goTab('skincare')"><span>🧴 Skincare</span><span class="badge" id="bdg-skincare">0</span></button>
-        <button class="nav-item" data-tab="marques" onclick="goTab('marques')"><span>🏷️ Marques</span><span class="badge" id="bdg-marques">0</span></button>
-        <button class="nav-item" data-tab="stock" onclick="goTab('stock')"><span>📦 En stock</span><span class="badge" id="bdg-stock">0</span></button>
-        <button class="nav-item" data-tab="racheter" onclick="goTab('racheter')"><span>🛒 À racheter</span><span class="badge" id="bdg-racheter">0</span></button>
-        <button class="nav-item" data-tab="budget" onclick="goTab('budget')"><span>💎 Petit budget</span><span class="badge" id="bdg-budget">0</span></button>
-        <button class="nav-item" data-tab="looks" onclick="goTab('looks')"><span>📸 Looks</span><span class="badge" id="bdg-looks">0</span></button>
+        <button class="nav-item" data-tab="catalogue" onclick="goTab('catalogue')"><span>🛍️ Catalogue</span><span class="badge" id="bdg-catalogue">0</span></button>
+        <button class="nav-item" data-tab="stock" onclick="goTab('stock')"><span>📦 Stock</span><span class="badge" id="bdg-stock">0</span></button>
+        <button class="nav-item" data-tab="budget" onclick="goTab('budget')"><span>💎 Petit Budget</span><span class="badge" id="bdg-budget">0</span></button>
+        <button class="nav-item" data-tab="astuces" onclick="goTab('astuces')"><span>✨ Astuces &amp; Looks</span></button>
+
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;">
-          <button class="btn btn-sm" onclick="openThemeModal()">🎨 Thèmes (16)</button>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Ajouter un produit</button>
+          <button class="btn btn-sm" onclick="openThemeModal()">✨ Thèmes paillettes (16)</button>
           <button class="btn btn-sm btn-danger" onclick="logout()">Déconnexion</button>
         </div>
       </aside>
 
+      <!-- Zone principale -->
       <main class="main">
         <div class="topbar">
           <div class="topbar-left">
-            <h1 id="pageTitle">Ma Trousse</h1>
-            <p id="pageSub">Clique sur la fermeture éclair pour ouvrir ta trousse</p>
+            <div class="mobile-logo-box" id="mobileLogoSlot"></div>
+            <div>
+              <h1 id="pageTitle">Ma Trousse</h1>
+              <p id="pageSub">Clique sur la trousse à paillettes pour l'ouvrir ou la fermer</p>
+            </div>
           </div>
           <div class="topbar-actions">
-            <span class="sync-pill" id="syncBadge">💾 Local</span>
-            <button class="btn icon-btn" onclick="openThemeModal()" title="Thèmes &amp; Mode">🎨</button>
+            <span class="sync-pill" id="syncBadge">☁️ Sync</span>
+            <button class="btn btn-sm" onclick="toggleFontSize()" id="fontBtn" title="Agrandir le texte">A+ Grand</button>
+            <button class="btn icon-btn" onclick="openThemeModal()" title="Thèmes paillettes">✨</button>
             <button class="btn icon-btn" onclick="toggleMode()" id="modeBtn" title="Clair / Sombre">🌙</button>
-            <button class="btn icon-btn btn-danger" onclick="logout()" title="Déconnexion">↪</button>
           </div>
         </div>
 
@@ -405,512 +569,1680 @@
       </main>
     </div>
 
-    <button class="btn btn-primary fab" onclick="openProductModal()">+ Ajouter</button>
-
+    <!-- Barre basse mobile : 6 onglets bien clairs -->
     <nav class="glass bottom-nav">
       <button class="bnav-btn active" data-tab="trousse" onclick="goTab('trousse')"><span class="ico">👜</span>Trousse</button>
-      <button class="bnav-btn" data-tab="skincare" onclick="goTab('skincare')"><span class="ico">🧴</span>Skin</button>
-      <button class="bnav-btn" data-tab="marques" onclick="goTab('marques')"><span class="ico">🏷️</span>Marques</button>
+      <button class="bnav-btn" data-tab="skincare" onclick="goTab('skincare')"><span class="ico">🧴</span>Skincare</button>
+      <button class="bnav-btn" data-tab="catalogue" onclick="goTab('catalogue')"><span class="ico">🛍️</span>Sephora</button>
       <button class="bnav-btn" data-tab="stock" onclick="goTab('stock')"><span class="ico">📦</span>Stock</button>
-      <button class="bnav-btn" data-tab="racheter" onclick="goTab('racheter')"><span class="ico">🛒</span>Rachat</button>
       <button class="bnav-btn" data-tab="budget" onclick="goTab('budget')"><span class="ico">💎</span>Budget</button>
-      <button class="bnav-btn" data-tab="looks" onclick="goTab('looks')"><span class="ico">📸</span>Looks</button>
+      <button class="bnav-btn" data-tab="astuces" onclick="goTab('astuces')"><span class="ico">✨</span>Astuces</button>
     </nav>
   </section>
 
-  <!-- PRODUCT MODAL -->
+  <div id="toast" class="toast"></div>
+
+  <!-- MODALE PRODUIT -->
   <div class="modal-backdrop" id="productModal">
-    <div class="glass modal">
+    <div class="modal">
       <h2 id="prodModalTitle">Ajouter un produit</h2>
       <form onsubmit="saveProduct(event)">
         <input type="hidden" id="pId" />
-        <label>Nom du produit</label>
-        <input id="pName" required placeholder="Ex : Blush Liquide Soft Pinch" />
+        <input type="hidden" id="pShape" value="tube" />
+        <input type="hidden" id="pImg" value="" />
+
+        <label>1. Nom du produit *</label>
+        <input id="pName" required placeholder="Ex : Blush Soft Pinch, Crème Toleriane..." />
+
         <div class="row-2">
           <div>
-            <label>Marque</label>
-            <input id="pBrand" list="brandsDatalist" required placeholder="Choisir ou écrire..." />
+            <label>2. Marque *</label>
+            <input id="pBrand" list="brandsDatalist" required placeholder="Ex : Dior, Avène..." />
             <datalist id="brandsDatalist"></datalist>
           </div>
           <div>
-            <label>Catégorie</label>
+            <label>3. Prix (€)</label>
+            <input id="pPrice" type="number" step="0.01" min="0" value="15" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label>4. Catégorie</label>
             <select id="pCat">
-              <optgroup label="Maquillage">
-                <option value="Teint">Teint / Fond de teint</option>
+              <optgroup label="💄 Maquillage">
+                <option value="Teint">Teint / Fond de teint / CC</option>
+                <option value="Anti-cernes">Anti-cernes</option>
                 <option value="Blush">Blush</option>
                 <option value="Bronzer">Bronzer / Contour</option>
                 <option value="Highlighter">Highlighter</option>
+                <option value="Poudre">Poudre / Fixateur</option>
                 <option value="Yeux">Yeux / Palette</option>
                 <option value="Mascara">Mascara</option>
                 <option value="Sourcils">Sourcils</option>
                 <option value="Lèvres">Lèvres / Gloss / Rouge</option>
-                <option value="Poudre">Poudre / Fixateur</option>
-                <option value="Pinceaux">Pinceaux / Accessoires</option>
+                <option value="Pinceaux">Pinceaux / Éponge</option>
+                <option value="Parfum">Parfum / Brume corps</option>
               </optgroup>
-              <optgroup label="Skincare">
+              <optgroup label="🧴 Skincare &amp; Peau sensible">
                 <option value="Nettoyant">Nettoyant / Démaquillant</option>
-                <option value="Tonique">Tonique / Essence</option>
+                <option value="Tonique">Tonique / Eau thermale</option>
                 <option value="Sérum">Sérum / Actif</option>
                 <option value="Crème">Crème hydratante</option>
                 <option value="SPF">Protection solaire SPF</option>
                 <option value="Masque">Masque / Gommage</option>
                 <option value="Contour yeux">Contour des yeux</option>
-                <option value="Baume">Baume à lèvres / Soin</option>
+                <option value="Baume">Baume / Huile soin</option>
               </optgroup>
             </select>
           </div>
+          <div>
+            <label>5. Quantité</label>
+            <select id="pQty">
+              <option value="1">1 (En stock)</option>
+              <option value="2">2 (En avance)</option>
+              <option value="3">3 (Réserve)</option>
+              <option value="0">0 (À racheter !)</option>
+            </select>
+          </div>
         </div>
+
+        <label>6. Photo réelle du produit (optionnel)</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="btn btn-soft btn-sm" style="margin:0;cursor:pointer;">
+            📷 Prendre / choisir une photo
+            <input id="pImgFile" type="file" accept="image/*" style="display:none;" onchange="handleProdFile(event)" />
+          </label>
+          <button type="button" id="btnRemovePhoto" class="btn btn-sm btn-danger" style="display:none;" onclick="clearProdPhoto()">Retirer</button>
+        </div>
+        <div id="pImgPreview" style="margin-top:8px;"></div>
+
         <div class="row-2">
-          <div><label>Prix (€)</label><input id="pPrice" type="number" step="0.01" min="0" value="0" /></div>
-          <div><label>Quantité (0 = À racheter)</label><input id="pQty" type="number" min="0" value="1" /></div>
+          <div>
+            <label>Teinte (optionnel)</label>
+            <input id="pShade" placeholder="Ex : Happy / 02..." />
+          </div>
+          <div>
+            <label>Couleur du flacon</label>
+            <input id="pColor" type="color" value="#e887a3" style="height:46px;padding:4px;" />
+          </div>
         </div>
-        <div class="row-2">
-          <div><label>Teinte (nom)</label><input id="pShade" placeholder="Ex : Happy / 02" /></div>
-          <div><label>Couleur pastille</label><input id="pColor" type="color" value="#e887a3" style="height:42px;padding:4px;" /></div>
-        </div>
-        <label>Image (URL ou importer)</label>
-        <input id="pImg" type="url" placeholder="https://... (optionnel)" />
-        <input id="pImgFile" type="file" accept="image/*" style="margin-top:6px;" onchange="handleProdFile(event)" />
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:12px;">
-          <input id="pEssential" type="checkbox" style="width:auto;" /> Marquer comme indispensable ⭐
+
+        <label>Petite note (ou Dupe de...)</label>
+        <input id="pNote" placeholder="Ex : Matin & soir, ou Dupe de Charlotte Tilbury..." />
+
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:12px;color:var(--text);">
+          <input id="pSensitive" type="checkbox" style="width:22px;height:22px;min-height:22px;" /> 🌸 Adapté Peau Sensible
         </label>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;">
-          <input id="pBudget" type="checkbox" style="width:auto;" /> Ajouter dans Petit Budget / Dupe 💎
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:7px;color:var(--text);">
+          <input id="pEssential" type="checkbox" style="width:22px;height:22px;min-height:22px;" /> ⭐ Favori / Indispensable
         </label>
-        <label>Dupe de… (optionnel)</label>
-        <input id="pDupe" placeholder="Ex : Charlotte Tilbury Flawless Filter" />
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:7px;color:var(--text);">
+          <input id="pBudget" type="checkbox" style="width:22px;height:22px;min-height:22px;" /> 💎 Petit Budget / Dupe
+        </label>
+
         <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;">
           <button type="button" class="btn" onclick="closeModal('productModal')">Annuler</button>
-          <button type="submit" class="btn btn-primary">Enregistrer</button>
+          <button type="submit" class="btn btn-primary">✓ Enregistrer</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- THEME MODAL -->
+  <!-- MODALE 16 THÈMES À PAILLETTES -->
   <div class="modal-backdrop" id="themeModal">
-    <div class="glass modal">
-      <h2>🎨 Personnaliser GlowBag</h2>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:16px;background:var(--accent-soft);">
-        <strong>Mode d'affichage</strong>
-        <button class="btn btn-sm" onclick="toggleMode()" id="modalModeBtn">Passer en Sombre</button>
+    <div class="modal">
+      <h2>✨ Couleurs &amp; Icônes Paillettes (16)</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:16px;background:var(--accent-soft);gap:10px;">
+        <strong>Luminosité</strong>
+        <button class="btn btn-sm" onclick="toggleMode()" id="modalModeBtn">Passer en Sombre 🌙</button>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
       <div style="text-align:right;margin-top:16px;">
-        <button class="btn btn-primary" onclick="closeModal('themeModal')">Fermer</button>
+        <button class="btn btn-primary" onclick="closeModal('themeModal')">C'est canon ✨</button>
       </div>
     </div>
   </div>
 
-  <!-- LOOK TAG MODAL -->
+  <!-- MODALE FLÈCHE LOOK -->
   <div class="modal-backdrop" id="tagModal">
-    <div class="glass modal">
-      <h2>Relier un produit à ce point</h2>
+    <div class="modal">
+      <h2>Quel produit as-tu mis ici ?</h2>
       <label>Choisir dans ta trousse</label>
       <select id="tagProdSelect"></select>
-      <label>Ou nom libre</label>
-      <input id="tagCustomLabel" placeholder="Ex : Mon blush préféré" />
+      <label>Ou écrire son nom</label>
+      <input id="tagCustomLabel" placeholder="Ex : Blush Rare Beauty Happy" />
       <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
         <button class="btn" onclick="closeModal('tagModal')">Annuler</button>
-        <button class="btn btn-primary" onclick="confirmLookTag()">Ajouter la flèche</button>
+        <button class="btn btn-primary" onclick="confirmLookTag()">Ajouter</button>
       </div>
     </div>
   </div>
 
   <script>
-    const FIREBASE_CONFIG = null;
+    // =========================================================================
+    // 1. FIREBASE CLOUD (COLLECTION ISOLÉE glowbag_users — MULTI-APPAREILS)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAiGMNVE_19YYMjBU8q9SeapVnAFrmWW2g",
+      authDomain: "contently-6ee9c.firebaseapp.com",
+      projectId: "contently-6ee9c",
+      storageBucket: "contently-6ee9c.firebasestorage.app",
+      messagingSenderId: "506174829471",
+      appId: "1:506174829471:web:61dda2f065ab99c9b7c3aa"
+    };
 
+    let gbAuth = null, gbDb = null, gbUser = null, gbUnsub = null, syncTimer = null;
+    const clientInstanceId = "gb_" + Math.random().toString(36).slice(2, 10);
+    const syncedMedia = {};
+
+    try {
+      const gbApp = firebase.initializeApp(FIREBASE_CONFIG, "glowbag-app");
+      gbAuth = gbApp.auth();
+      gbDb = gbApp.firestore();
+    } catch (e) {}
+
+    // =========================================================================
+    // 2. 16 THÈMES + ICÔNES PAILLETTES DYNAMIQUES
+    // =========================================================================
     const THEMES = [
-      { id: "rose-glamour", name: "Rose Glamour", c: "#d84a7c" },
-      { id: "baby-pink", name: "Baby Pink", c: "#ec7da7" },
-      { id: "framboise", name: "Framboise", c: "#be185d" },
-      { id: "cerise-velvet", name: "Cerise Velvet", c: "#9f1239" },
-      { id: "lavande", name: "Lavande", c: "#7c3aed" },
-      { id: "lilac-mist", name: "Lilac Mist", c: "#9333ea" },
-      { id: "prune-royal", name: "Prune Royal", c: "#6b21a8" },
-      { id: "champagne-gold", name: "Champagne Gold", c: "#b8860b" },
-      { id: "nude-chic", name: "Nude Chic", c: "#a47160" },
-      { id: "moka-latte", name: "Moka Latte", c: "#7f4f24" },
-      { id: "peche-coral", name: "Pêche Coral", c: "#ea580c" },
-      { id: "sunset-glow", name: "Sunset Glow", c: "#e11d48" },
-      { id: "emeraude", name: "Émeraude", c: "#059669" },
-      { id: "matcha-sage", name: "Matcha Sage", c: "#557a46" },
-      { id: "bleu-glacier", name: "Bleu Glacier", c: "#0284c7" },
-      { id: "obsidian-mono", name: "Obsidian Mono", c: "#334155" }
+      { id: "rose-glamour", name: "Rose Glamour", c: "#d84a7c", c2: "#f8b4ce" },
+      { id: "baby-pink", name: "Baby Pink", c: "#e06694", c2: "#fbcfe8" },
+      { id: "framboise", name: "Framboise", c: "#be185d", c2: "#f472b6" },
+      { id: "cerise-velvet", name: "Cerise Velvet", c: "#9f1239", c2: "#fda4af" },
+      { id: "lavande", name: "Lavande", c: "#7c3aed", c2: "#c4b5fd" },
+      { id: "lilac-mist", name: "Lilas Pailleté", c: "#9333ea", c2: "#e9d5ff" },
+      { id: "prune-royal", name: "Prune Royal", c: "#6b21a8", c2: "#d8b4fe" },
+      { id: "champagne-gold", name: "Or Champagne", c: "#b5810a", c2: "#fde68a" },
+      { id: "nude-chic", name: "Nude Chic", c: "#9e6b5b", c2: "#e6ccb2" },
+      { id: "moka-latte", name: "Moka Latte", c: "#7f4f24", c2: "#ddb892" },
+      { id: "peche-coral", name: "Pêche Coral", c: "#e0560e", c2: "#fed7aa" },
+      { id: "sunset-glow", name: "Sunset Glow", c: "#e11d48", c2: "#fdba74" },
+      { id: "emeraude", name: "Émeraude", c: "#059669", c2: "#a7f3d0" },
+      { id: "matcha-sage", name: "Sauge Douce", c: "#4c723e", c2: "#c8e0be" },
+      { id: "bleu-glacier", name: "Bleu Glacier", c: "#0284c7", c2: "#bae6fd" },
+      { id: "obsidian-mono", name: "Noir Diamant", c: "#334155", c2: "#cbd5e1" }
     ];
 
-    const BRANDS = [
-      { n: "Dior", s: "Luxe" }, { n: "YSL Beauty", s: "Luxe" }, { n: "Chanel", s: "Luxe" },
-      { n: "Givenchy", s: "Luxe" }, { n: "Guerlain", s: "Luxe" }, { n: "Lancôme", s: "Luxe" },
-      { n: "Estée Lauder", s: "Luxe" }, { n: "Armani Beauty", s: "Luxe" }, { n: "Tom Ford", s: "Luxe" },
-      { n: "Charlotte Tilbury", s: "Luxe" }, { n: "Pat McGrath Labs", s: "Luxe" }, { n: "Hourglass", s: "Luxe" },
-      { n: "Valentino Beauty", s: "Luxe" }, { n: "Prada Beauty", s: "Luxe" }, { n: "Gucci Beauty", s: "Luxe" },
-      { n: "Hermès", s: "Luxe" }, { n: "La Mer", s: "Luxe" }, { n: "Clé de Peau", s: "Luxe" },
-      { n: "Rare Beauty", s: "Tendance" }, { n: "Fenty Beauty", s: "Tendance" }, { n: "NARS", s: "Tendance" },
-      { n: "Rhode", s: "Tendance" }, { n: "Summer Fridays", s: "Tendance" }, { n: "Huda Beauty", s: "Tendance" },
-      { n: "Benefit", s: "Tendance" }, { n: "Too Faced", s: "Tendance" }, { n: "Tarte", s: "Tendance" },
-      { n: "Anastasia Beverly Hills", s: "Tendance" }, { n: "MAC", s: "Tendance" }, { n: "Urban Decay", s: "Tendance" },
-      { n: "Glossier", s: "Tendance" }, { n: "Milk Makeup", s: "Tendance" }, { n: "Saie", s: "Tendance" },
-      { n: "Merit", s: "Tendance" }, { n: "Tower 28", s: "Tendance" }, { n: "Kosas", s: "Tendance" },
-      { n: "Makeup by Mario", s: "Tendance" }, { n: "Patrick Ta", s: "Tendance" }, { n: "Gisou", s: "Tendance" },
-      { n: "Sol de Janeiro", s: "Tendance" }, { n: "Laneige", s: "Tendance" }, { n: "Refy", s: "Tendance" },
-      { n: "NYX", s: "Petit Budget" }, { n: "e.l.f.", s: "Petit Budget" }, { n: "Essence", s: "Petit Budget" },
-      { n: "Catrice", s: "Petit Budget" }, { n: "Maybelline", s: "Petit Budget" }, { n: "L'Oréal Paris", s: "Petit Budget" },
-      { n: "Kiko Milano", s: "Petit Budget" }, { n: "Revolution", s: "Petit Budget" }, { n: "Sheglam", s: "Petit Budget" },
-      { n: "Rimmel", s: "Petit Budget" }, { n: "Bourjois", s: "Petit Budget" }, { n: "Garnier", s: "Petit Budget" },
-      { n: "Wet n Wild", s: "Petit Budget" }, { n: "Milani", s: "Petit Budget" }, { n: "Sephora Collection", s: "Petit Budget" },
-      { n: "CeraVe", s: "Skincare" }, { n: "La Roche-Posay", s: "Skincare" }, { n: "The Ordinary", s: "Skincare" },
-      { n: "Avene", s: "Skincare" }, { n: "Bioderma", s: "Skincare" }, { n: "Nuxe", s: "Skincare" },
-      { n: "Caudalie", s: "Skincare" }, { n: "Vichy", s: "Skincare" }, { n: "Eucerin", s: "Skincare" },
-      { n: "Uriage", s: "Skincare" }, { n: "Paula's Choice", s: "Skincare" }, { n: "Drunk Elephant", s: "Skincare" },
-      { n: "Glow Recipe", s: "Skincare" }, { n: "Tatcha", s: "Skincare" }, { n: "Kiehl's", s: "Skincare" },
-      { n: "Clinique", s: "Skincare" }, { n: "Aroma-Zone", s: "Skincare" }, { n: "Typology", s: "Skincare" },
-      { n: "Byoma", s: "Skincare" }, { n: "Bubble", s: "Skincare" }, { n: "Isntree", s: "Skincare" },
-      { n: "Beauty of Joseon", s: "K-Beauty" }, { n: "COSRX", s: "K-Beauty" }, { n: "Anua", s: "K-Beauty" },
-      { n: "Skin1004", s: "K-Beauty" }, { n: "Medicube", s: "K-Beauty" }, { n: "Rom&nd", s: "K-Beauty" },
-      { n: "Peripera", s: "K-Beauty" }, { n: "Innisfree", s: "K-Beauty" }, { n: "Torriden", s: "K-Beauty" },
-      { n: "Round Lab", s: "K-Beauty" }, { n: "Tirtir", s: "K-Beauty" }, { n: "Erborian", s: "K-Beauty" }
-    ];
-
-    const SKINCARE_CATS = ["Nettoyant", "Tonique", "Sérum", "Crème", "SPF", "Masque", "Contour yeux", "Baume"];
-    let authMode = "login";
-    let currentUser = null;
-    let currentTab = "trousse";
-    let trousseOpen = false;
-    let selectedBrand = null;
-    let brandSeg = "Toutes";
-    let brandSearch = "";
-    let trousseFilter = "Toutes";
-    let pendingPoint = null;
-
-    let state = { products: [], looks: [], theme: "rose-glamour", mode: "light" };
-
-    const safeGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-    const safeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-    const userKey = () => "glowbag_data_" + (currentUser || "anon").toLowerCase();
-
-    function loadUserData() {
-      const saved = safeGet(userKey(), null);
-      if (saved) state = { products: [], looks: [], theme: "rose-glamour", mode: "light", ...saved };
-      else state = { products: [], looks: [], theme: "rose-glamour", mode: "light" };
-      applyTheme();
+    function makeGlitterIconSVG(c1, c2) {
+      const uid = "g" + c1.replace("#", "");
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width:100%;height:100%;display:block;">
+        <defs>
+          <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c2}"/>
+            <stop offset="100%" stop-color="${c1}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="26" fill="url(#${uid})"/>
+        <circle cx="18" cy="22" r="2.2" fill="#fff" opacity=".85"/>
+        <circle cx="82" cy="24" r="1.8" fill="#fff5c0" opacity=".9"/>
+        <circle cx="24" cy="84" r="1.6" fill="#fff" opacity=".75"/>
+        <circle cx="86" cy="76" r="2.2" fill="#fff" opacity=".85"/>
+        <circle cx="52" cy="14" r="1.5" fill="#fff5c0" opacity=".85"/>
+        <circle cx="70" cy="88" r="1.6" fill="#fff" opacity=".7"/>
+        <path d="M16 14 L18 19 L23 21 L18 23 L16 28 L14 23 L9 21 L14 19 Z" fill="#fff"/>
+        <path d="M84 72 L85.5 76 L89.5 77.5 L85.5 79 L84 83 L82.5 79 L78.5 77.5 L82.5 76 Z" fill="#fff5c0"/>
+        <path d="M35 37c0-12 30-12 30 0" stroke="#fff3c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="19" y="37" width="62" height="44" rx="13" fill="#ffffff" fill-opacity="0.26" stroke="#ffffff" stroke-width="2.6"/>
+        <line x1="27" y1="45" x2="73" y2="45" stroke="#fff3c4" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="50" y="68" font-family="Georgia,serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">GB</text>
+      </svg>`;
     }
-    function saveUserData() { safeSet(userKey(), state); updateBadges(); }
+
+    function initGlitterBackground() {
+      const layer = document.getElementById("glitterLayer");
+      if (!layer) return;
+      let html = "";
+      for (let i = 0; i < 24; i++) {
+        const left = ((i * 37) % 96) + 2;
+        const top = ((i * 53) % 94) + 3;
+        const sz = 5 + (i % 4) * 3;
+        const dur = (2.6 + (i % 5) * 0.7).toFixed(1);
+        const del = ((i % 7) * 0.45).toFixed(2);
+        html += `<span class="g-sparkle" style="left:${left}%;top:${top}%;--sz:${sz}px;--dur:${dur}s;--del:${del}s;"></span>`;
+      }
+      layer.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 3. MÉGA CATALOGUE SEPHORA + PHARMACIE + PETIT BUDGET (102 PRODUITS / 58 MARQUES)
+    // Format compact [brand, seg, name, cat, price, color, shape, sens(0/1), budget(0/1), desc, dupe]
+    // =========================================================================
+    const SKINCARE_CATS = ["Nettoyant", "Tonique", "Sérum", "Crème", "SPF", "Masque", "Contour yeux", "Baume"];
+
+    const RAW_CATALOG = [
+      // === PHARMACIE & PEAU SENSIBLE ===
+      ["Bioderma","Pharmacie","Créaline (Sensibio) H2O Eau Micellaire","Nettoyant",11.90,"#f48fb1","micellar",1,1,"Démaquille sans frotter et sans piquer, référence n°1 peaux sensibles.",""],
+      ["Bioderma","Pharmacie","Sensibio Defensive Crème Apaisante","Crème",16.50,"#ec4899","tube",1,0,"Renforce l'auto-défense des peaux sensibles et calme les tiraillements.",""],
+      ["Bioderma","Pharmacie","Atoderm Huile de Douche Apaisante","Nettoyant",13.90,"#f59e0b","pump",1,1,"Huile lavante 24h d'hydratation, zéro tiraillement après la douche.",""],
+      ["La Roche-Posay","Pharmacie","Toleriane Sensitive Crème Hydratante","Crème",17.90,"#1d70b8","tube",1,0,"Hydrate 48h, 0% parfum, 0% alcool. Parfaite peau réactive.",""],
+      ["La Roche-Posay","Pharmacie","Cicaplast Baume B5+ Réparateur","Baume",10.90,"#2b7de9","tube",1,1,"Soin SOS réparateur indispensable contre rougeurs et zones sèches.",""],
+      ["La Roche-Posay","Pharmacie","Hyalu B5 Sérum Anti-Rides Hydratant","Sérum",36.90,"#0284c7","dropper",1,0,"Repulpe, hydrate et lisse en douceur même les peaux fragiles.",""],
+      ["La Roche-Posay","Pharmacie","Anthelios UVmune 400 Fluide SPF50+","SPF",18.90,"#f59e0b","tube",1,0,"Protection solaire invisible sans parfum, ne pique jamais les yeux.",""],
+      ["La Roche-Posay","Pharmacie","Toleriane Mascara Volume Yeux Sensibles","Mascara",19.50,"#1e3a5f","mascara",1,0,"Spécial yeux sensibles, démaquillage ultra-doux sans frotter.",""],
+      ["La Roche-Posay","Pharmacie","Effaclar Gel Moussant Purifiant","Nettoyant",13.50,"#0ea5e9","pump",1,1,"Nettoie en douceur les peaux mixtes ou à imperfections.",""],
+      ["Avène","Pharmacie","Spray Eau Thermale Apaisante","Tonique",9.50,"#f29472","spray",1,1,"Calme rougeurs, chaleur et calcaire instantanément.",""],
+      ["Avène","Pharmacie","Tolérance Control Baume Apaisant","Crème",21.50,"#eb8a6c","pump",1,0,"Calme les picotements en 30 secondes, flacon stérile sans conservateur.",""],
+      ["Avène","Pharmacie","Cicalfate+ Crème Réparatrice","Baume",10.50,"#f08060","tube",1,1,"Répare et apaise immédiatement les irritations et rougeurs.",""],
+      ["Avène","Pharmacie","Soin Apaisant Contour des Yeux","Contour yeux",16.90,"#f59e7d","tube",1,0,"Décongestionne les poches et apaise les paupières sensibles.",""],
+      ["Avène","Pharmacie","Cold Cream Baume Lèvres Nourrissant","Baume",7.90,"#e8a87c","lipstick",1,1,"Répare les lèvres sèches et gercées, petit prix pharmacie.",""],
+      ["CeraVe","Pharmacie","Crème Lavante Hydratante","Nettoyant",12.50,"#15803d","pump",1,1,"Nettoie sans mousser ni dessécher grâce aux 3 céramides.",""],
+      ["CeraVe","Pharmacie","Baume Hydratant Visage & Corps","Crème",14.90,"#1d4ed8","jar",1,1,"Hydratation intense sans parfum, texture riche qui ne colle pas.",""],
+      ["CeraVe","Pharmacie","Crème Hydratante Visage SPF50","SPF",15.90,"#0284c7","tube",1,1,"2-en-1 : crème de jour + haute protection solaire sans parfum.",""],
+      ["CeraVe","Pharmacie","Crème Réparatrice Contour des Yeux","Contour yeux",13.90,"#2563eb","tube",1,1,"Réduit cernes et poches tout en douceur.",""],
+      ["A-Derma","Pharmacie","Biology Crème Riche Hydratante Bio","Crème",16.90,"#4a7c59","tube",1,0,"Certifiée Bio sans parfum à l'avoine Rhealba, ultra-douce.",""],
+      ["A-Derma","Pharmacie","Exomega Control Baume Émollient","Crème",21.90,"#558b6e","pump",1,0,"Anti-grattage pour peaux très sèches et sensibles.",""],
+      ["Uriage","Pharmacie","Bariéderm-CICA Crème Réparatrice","Crème",9.90,"#0ea5e9","tube",1,1,"Protège du froid et répare les zones fragilisées.",""],
+      ["Uriage","Pharmacie","Eau Thermale Brume Hydratante","Tonique",8.90,"#38bdf8","spray",1,1,"Eau isotonique apaisante qui hydrate sans même essuyer.",""],
+      ["SVR","Pharmacie","Sensifine Hydra-Crème Apaisante","Crème",16.90,"#ec4899","tube",1,0,"Formule minimaliste à 10 ingrédients, spéciale peaux hypersensibles.",""],
+      ["SVR","Pharmacie","Sun Secure Blur Crème Mousse SPF50+","SPF",17.90,"#f97316","tube",1,0,"Texture mousse abricot qui floute les pores tout en protégeant.",""],
+      ["SVR","Pharmacie","Topialyse Baume Lavant Doux","Nettoyant",13.50,"#0284c7","pump",1,1,"Nettoyant anti-dessèchement sans savon ni parfum.",""],
+      ["Embryolisse","Pharmacie","Lait-Crème Concentré","Crème",16.50,"#1e40af","tube",1,0,"Soin 6-en-1 culte : crème, base maquillage et masque hydratant.",""],
+      ["Vichy","Pharmacie","Minéral 89 Booster Hyaluronique","Sérum",24.90,"#38bdf8","pump",1,0,"Gel frais repulpant à 89% d'eau volcanique et acide hyaluronique.",""],
+      ["Vichy","Pharmacie","Liftactiv Supreme Crème Anti-Rides","Crème",34.90,"#dc2626","jar",1,0,"Raffermit et lisse les traits dès le matin.",""],
+      ["Eucerin","Pharmacie","Aquaphor Baume Réparateur","Baume",11.90,"#1e3a8a","tube",1,1,"Baume SOS multi-usages pour lèvres, mains et zones très sèches.",""],
+      ["Dexeryl","Pharmacie","Crème Émolliente Peaux Sèches","Crème",7.90,"#2563eb","pump",1,1,"Basique de pharmacie sans parfum qui répare les peaux très sèches.",""],
+      ["Filorga","Pharmacie","Time-Filler 5XP Crème Anti-Rides","Crème",69.00,"#334155","jar",0,0,"Crème anti-âge culte inspirée de la médecine esthétique.",""],
+      ["Filorga","Pharmacie","Optim-Eyes Contour des Yeux","Contour yeux",44.90,"#475569","pump",0,0,"Triple action cernes, poches et ridules du regard.",""],
+      ["Garancia","Pharmacie","Pschitt Magique Micropeeling Doux","Nettoyant",31.90,"#10b981","pump",1,0,"Mousse sans grains qui fait peau neuve en 30 secondes.",""],
+      ["Garancia","Pharmacie","Diabolique Tomate Crème d'Eau","Crème",34.90,"#ef4444","jar",1,0,"Crème rouge qui fond en eau et donne bonne mine naturelle.",""],
+      ["Lierac","Pharmacie","Hydragenist Gel-Crème Réhydratant","Crème",39.90,"#f48fb1","jar",1,0,"Repulpe et désaltère intensément la peau dès l'application.",""],
+      ["Payot","Pharmacie","Pâte Grise Soin Stop Imperfections","Baume",22.00,"#94a3b8","jar",0,0,"Soin culte de nuit pour assécher les petits boutons.",""],
+      ["Sanoflore","Pharmacie","Aqua Magnifica Essence Bio","Tonique",17.50,"#059669","bottle",0,0,"Lotion purifiante bio à la menthe poivrée.",""],
+      ["Nivea","Pharmacie","Crème Boîte Bleue Iconique","Crème",4.50,"#1d4ed8","jar",1,1,"Le classique intemporel hydratant à tout petit prix.",""],
+      ["Nivea","Pharmacie","Q10 Power Soin de Jour Anti-Rides","Crème",12.90,"#eab308","jar",1,1,"Raffermit et hydrate efficacement à prix doux.",""],
+      ["Yves Rocher","Pharmacie","Eau Micellaire Pure Algue","Nettoyant",9.90,"#0ea5e9","micellar",1,1,"Démaquillant frais très doux à la micro-algue bretonne.",""],
+      ["Aroma-Zone","Skincare","Sérum Acide Hyaluronique Pur","Sérum",5.95,"#16a34a","dropper",1,1,"Sérum naturel ultra-hydratant à moins de 6 € !","La Roche-Posay Hyalu B5"],
+      ["Typology","Skincare","Sérum Hydratant Acide Hyaluronique 3%","Sérum",22.50,"#64748b","dropper",1,0,"Formule minimaliste française, hydrate et repulpe sans parfum.",""],
+      ["Typology","Skincare","Sérum Teinté Vitamine C & Aloe","Teint",32.50,"#d6a785","dropper",1,0,"Couvrance légère ultra-naturelle qui soigne la peau en même temps.",""],
+
+      // === SKINCARE CULTES, CLEAN & K-BEAUTY ===
+      ["Nuxe","Skincare","Huile Prodigieuse Multi-Usages","Baume",29.90,"#c98a1a","bottle",0,0,"Huile sèche iconique nourrissante visage, corps et cheveux.",""],
+      ["Nuxe","Skincare","Rêve de Miel Baume Lèvres Pot","Baume",13.50,"#d97706","jar",1,1,"Baume ultra-nourrissant culte au miel pour la nuit.",""],
+      ["Nuxe","Skincare","Crème Fraîche de Beauté 48h","Crème",28.90,"#eab308","jar",0,0,"Texture fondante au lait végétal pour un confort immédiat.",""],
+      ["Caudalie","Skincare","Eau de Beauté Brume Éclat","Tonique",15.50,"#6b8f71","spray",0,0,"Réveille le teint, resserre les pores et fixe le maquillage.",""],
+      ["Caudalie","Skincare","Vinoperfect Sérum Éclat Anti-Taches","Sérum",52.90,"#84a98c","dropper",1,0,"Le sérum culte anti-taches brunes, doux même peaux sensibles.",""],
+      ["Caudalie","Skincare","Vinosource-Hydra Crème Sorbet","Crème",27.90,"#f48fb1","tube",1,0,"Apaise et réduit les rougeurs des peaux sensibles.",""],
+      ["Clinique","Skincare","Moisture Surge 100H Gel-Crème","Crème",32.00,"#f9a8d4","jar",1,0,"Gel-crème rose sans parfum, fraîcheur et hydratation 100h.",""],
+      ["Clinique","Skincare","Take The Day Off Baume Démaquillant","Nettoyant",39.00,"#c084fc","jar",1,0,"Baume fondant sans parfum qui dissout même le mascara waterproof.",""],
+      ["Clinique","Skincare","Almost Lipstick (Black Honey)","Lèvres",28.00,"#7f1d1d","lipstick",1,0,"Baume prune transparent culte qui flatte toutes les carnations.",""],
+      ["Kiehl's","Skincare","Ultra Facial Cream 24h","Crème",36.00,"#e2e8f0","jar",1,0,"Crème hydratante best-seller légère, idéale par tous les temps.",""],
+      ["Kiehl's","Skincare","Creamy Eye Treatment à l'Avocat","Contour yeux",35.00,"#84cc16","jar",1,0,"Crème riche à l'avocat qui nourrit intensément le contour des yeux.",""],
+      ["Paula's Choice","Skincare","Lotion Exfoliante 2% BHA","Tonique",39.00,"#334155","bottle",0,0,"Lisse le grain de peau et resserre les pores (1 à 2x/semaine).",""],
+      ["Glow Recipe","Skincare","Watermelon Glow Niacinamide Dew Drops","Sérum",35.00,"#fb7185","pump",0,0,"Sérum pastèque qui donne un éclat lumineux immédiat.",""],
+      ["Drunk Elephant","Skincare","Protini Polypeptide Crème","Crème",68.00,"#2dd4bf","jar",1,0,"Crème aux peptides sans parfum qui raffermit et repulpe.",""],
+      ["Drunk Elephant","Skincare","D-Bronzi Gouttes Bronzantes","Highlighter",38.00,"#92400e","pump",0,0,"1 goutte dans sa crème de jour pour un effet bonne mine soleil.",""],
+      ["Tatcha","Skincare","The Dewy Skin Cream Crème Riche","Crème",72.00,"#a855f7","jar",1,0,"Crème japonaise ultra-soyeuse pour un fini lumineux.",""],
+      ["Byoma","Skincare","Moisturizing Gel-Cream Barrière","Crème",15.90,"#f472b6","pump",1,1,"Renforce la barrière cutanée des peaux sensibles à prix doux.",""],
+      ["Bubble Skincare","Skincare","Slam Dunk Crème Hydratante Douce","Crème",17.00,"#fb923c","pump",1,0,"Crème nourrissante sans parfum, flacon fleur super pratique.",""],
+      ["Pixi","Skincare","On-the-Glow Blush Stick","Blush",23.50,"#f43f5e","lipstick",1,0,"Blush stick hydratant à l'aloe vera, facile en 1 geste.",""],
+      ["Rituals","Skincare","The Ritual of Sakura Crème Corps","Baume",19.90,"#fbcfe8","jar",0,0,"Crème veloutée fleur de cerisier & lait de riz.",""],
+      ["Erborian","K-Beauty","CC Red Correct Anti-Rougeurs","Teint",22.90,"#34a853","tube",1,0,"Crème verte magique qui neutralise les rougeurs naturellement.",""],
+      ["Erborian","K-Beauty","CC Crème à la Centella Asiatica","Teint",22.90,"#d9a982","tube",1,0,"Unifie et illumine le teint effet peau nue en 10 secondes.",""],
+      ["Erborian","K-Beauty","BB Crème Au Ginseng","Teint",22.90,"#c89b7b","tube",0,0,"Effet peau de bébé veloutée avec couvrance douce.",""],
+      ["Beauty of Joseon","K-Beauty","Relief Sun Crème Solaire Riz SPF50+","SPF",16.90,"#f3e8d2","tube",1,0,"Crème solaire coréenne culte, zéro trace blanche, fini soyeux.",""],
+      ["COSRX","K-Beauty","Essence Mucine d'Escargot 96%","Sérum",21.90,"#facc15","pump",1,0,"Répare, hydrate et donne un éclat « glass skin » incroyable.",""],
+      ["Anua","K-Beauty","Heartleaf 77% Lotion Tonique Apaisante","Tonique",22.00,"#86efac","bottle",1,0,"Calme les rougeurs et hydrate en douceur.",""],
+      ["Skin1004","K-Beauty","Madagascar Centella Ampoule","Sérum",19.90,"#eab308","dropper",1,0,"100% Centella apaisante, idéale pour les peaux réactives.",""],
+      ["Laneige","K-Beauty","Masque de Nuit Lèvres (Berry)","Baume",24.00,"#f472b6","jar",1,0,"Masque lèvres culte qui répare pendant le sommeil.",""],
+      ["Tirtir","K-Beauty","Mask Fit Red Cushion Fond de Teint","Teint",24.90,"#dc2626","compact",0,0,"Cushion viral tenue 72h effet peau de porcelaine.",""],
+      ["Torriden","K-Beauty","Dive-In Sérum Acide Hyaluronique","Sérum",21.90,"#60a5fa","dropper",1,0,"Sérum coréen ultra-hydratant sans parfum ni alcool.",""],
+      ["Round Lab","K-Beauty","Birch Juice Crème Solaire SPF50+","SPF",19.90,"#93c5fd","tube",1,0,"Solaire ultra-doux au jus de bouleau, zéro irritation.",""],
+      ["Isntree","K-Beauty","Hyaluronic Acid Watery Sun Gel SPF50+","SPF",18.90,"#38bdf8","tube",1,0,"Gel solaire frais à l'acide hyaluronique pour peau sensible.",""],
+      ["Medicube","K-Beauty","Collagen Night Wrapping Mask","Masque",24.90,"#f472b6","tube",0,0,"Masque collagène de nuit qui laisse la peau rebondie au réveil.",""],
+      ["Rom&nd","K-Beauty","Juicy Lasting Tint Encre à Lèvres","Lèvres",12.90,"#e11d48","lipstick",0,1,"Encre brillante longue tenue effet fruité.",""],
+      ["Innisfree","K-Beauty","No-Sebum Poudre Minérale","Poudre",9.90,"#86efac","compact",1,1,"Mini poudre matifiante douce idéale pour le sac à main.",""],
+
+      // === LUXE & PARFUMS SEPHORA / MARIONNAUD / NOCIBÉ ===
+      ["Dior","Luxe","Dior Addict Lip Glow Baume Teinté","Lèvres",42.00,"#f4a6c2","lipstick",1,0,"Baume teinté sur-mesure hydratant 24h, zéro besoin de miroir.",""],
+      ["Dior","Luxe","Dior Addict Lip Glow Oil","Lèvres",42.00,"#f472b6","bottle",1,0,"Huile lèvres miroir ultra-nourrissante et iconique.",""],
+      ["Dior","Luxe","Dior Forever Skin Glow Fond de Teint","Teint",58.00,"#d6a785","bottle",0,0,"Teint lumineux hydratant haute tenue 24h.",""],
+      ["Dior","Luxe","Rosy Glow Blush Poudre","Blush",43.00,"#f9a8d4","compact",0,0,"Blush rose frais mythique qui s'adapte au teint.",""],
+      ["Dior","Luxe","Diorshow Iconic Overcurl Mascara","Mascara",41.00,"#1e293b","mascara",0,0,"Courbe et volume spectaculaires, brosse incurvée facile.",""],
+      ["Chanel","Luxe","Les Beiges Eau de Teint","Teint",65.00,"#dfb899","pump",1,0,"Micro-bulles ultra-légères effet bonne mine seconde peau.",""],
+      ["Chanel","Luxe","Rouge Coco Baume Hydratant","Lèvres",45.00,"#e879a0","lipstick",1,0,"Couleur modulable + soin hydratant au cœur d'olivier.",""],
+      ["Chanel","Luxe","Baume Essentiel Stick Illuminateur","Highlighter",46.00,"#f5e1c8","lipstick",1,0,"Éclat frais naturel sur les pommettes en un seul geste.",""],
+      ["Chanel","Luxe","Le Volume de Chanel Mascara","Mascara",43.00,"#111827","mascara",0,0,"Volume intense dès le premier passage.",""],
+      ["YSL Beauty","Luxe","Touche Éclat Stylo Illuminateur","Anti-cernes",42.00,"#f2d0a9","mascara",1,0,"Le stylo magique anti-fatigue pour illuminer les zones d'ombre.",""],
+      ["YSL Beauty","Luxe","Loveshine Rouge à Lèvres Brillant","Lèvres",44.00,"#e11d48","lipstick",0,0,"Brillance effet mouillé et confort baume.",""],
+      ["YSL Beauty","Luxe","Lash Clash Mascara Volume","Mascara",40.00,"#0f172a","mascara",0,0,"Volume couture noir intense.",""],
+      ["YSL Beauty","Luxe","Libre Eau de Parfum","Parfum",92.00,"#d99b18","bottle",0,0,"Lavande florale et fleur d'oranger, sillage chic iconique.",""],
+      ["Charlotte Tilbury","Luxe","Hollywood Flawless Filter","Highlighter",49.00,"#e5b98e","bottle",0,0,"Éclat Hollywood sous le fond de teint ou seul sur les pommettes.",""],
+      ["Charlotte Tilbury","Luxe","Pillow Talk Matte Revolution Rouge","Lèvres",36.00,"#c67b78","lipstick",0,0,"Le nude rosé universel le plus célèbre du monde.",""],
+      ["Charlotte Tilbury","Luxe","Airbrush Flawless Finish Poudre","Poudre",49.00,"#e6c3a1","compact",0,0,"Poudre floutante ultra-fine qui ne marque jamais les ridules.",""],
+      ["Charlotte Tilbury","Luxe","Airbrush Flawless Setting Spray","Poudre",38.00,"#d4a373","spray",0,0,"Spray fixateur tenue 16h sans dessécher.",""],
+      ["Lancôme","Luxe","Hypnôse Mascara Volume Sur-Mesure","Mascara",38.00,"#1e1b24","mascara",1,0,"Le mascara iconique doux, modulable et sans paquets.",""],
+      ["Lancôme","Luxe","Teint Idole Ultra Wear Care & Glow","Teint",54.00,"#d4a37d","bottle",0,0,"Fond de teint sérum éclat 24h très confortable.",""],
+      ["Lancôme","Luxe","Advanced Génifique Sérum","Sérum",88.00,"#334155","dropper",1,0,"Sérum activateur d'éclat et de barrière cutanée.",""],
+      ["Guerlain","Luxe","Terracotta Poudre Bronzante","Bronzer",54.00,"#b97a4b","compact",0,0,"Le bronzer légendaire effet retour de vacances naturel.",""],
+      ["Guerlain","Luxe","Abeille Royale Huile-en-Eau Jeunesse","Sérum",98.00,"#eab308","dropper",1,0,"Sérum huile légère au miel qui lisse et illumine.",""],
+      ["Armani Beauty","Luxe","Luminous Silk Fond de Teint","Teint",60.00,"#d8ab88","pump",0,0,"Le fond de teint effet soie adoré des maquilleurs.",""],
+      ["Givenchy","Luxe","Prisme Libre Poudre Libre 4 Couleurs","Poudre",58.00,"#f5d0fe","jar",0,0,"Unifie, matifie et corrige le teint en toute légèreté.",""],
+      ["Clarins","Luxe","Huile Confort Lèvres","Lèvres",27.00,"#d99b18","bottle",1,0,"Brillance miroir aux huiles végétales, nourrit sans coller.",""],
+      ["Clarins","Luxe","Double Sérum Anti-Âge Complet","Sérum",95.00,"#d97706","pump",1,0,"Le soin anti-âge star aux 21 extraits de plantes.",""],
+      ["Estée Lauder","Luxe","Advanced Night Repair Sérum","Sérum",92.00,"#92400e","dropper",1,0,"Sérum réparateur de nuit mythique, éclat au réveil.",""],
+      ["Estée Lauder","Luxe","Double Wear Fond de Teint Tenue 24h","Teint",56.00,"#cfa07a","bottle",0,0,"Tenue irréprochable toute la journée sans transfert.",""],
+      ["Hourglass","Luxe","Ambient Lighting Poudre Lumière","Poudre",56.00,"#e7c7a7","compact",0,0,"Poudre lumière douce qui floute la peau comme un filtre.",""],
+      ["Tom Ford","Luxe","Soleil Blanc Huile Scintillante","Parfum",98.00,"#eab308","bottle",0,0,"Huile parfumée solaire aux nacres dorées.",""],
+      ["Gucci Beauty","Luxe","Poudre de Beauté Éclat Soleil","Bronzer",61.00,"#38bdf8","compact",0,0,"Bronzer soyeux dans son boîtier turquoise iconique.",""],
+      ["Hermès","Luxe","Rouge Hermès Baume de Soin Lèvres","Lèvres",68.00,"#e11d48","lipstick",1,0,"Baume nourrissant luxe rechargeable dans un écrin laqué.",""],
+      ["Prada Beauty","Luxe","Prada Balm Baume Lèvres Vert","Lèvres",45.00,"#86efac","lipstick",1,0,"Baume mat lissant qui s'adapte au pH des lèvres.",""],
+      ["Valentino Beauty","Luxe","Born in Roma Eau de Parfum","Parfum",96.00,"#f472b6","bottle",0,0,"Jasmin et vanille bourbon, flacon clous iconique.",""],
+      ["Pat McGrath Labs","Luxe","Mothership Palette Fards à Paupières","Yeux",128.00,"#9f1239","compact",0,0,"Fards ultra-lumineux haute couture.",""],
+      ["La Mer","Luxe","Crème de la Mer Hydratante","Crème",195.00,"#059669","jar",1,0,"Crème mythique ultra-riche au Miracle Broth apaisant.",""],
+      ["Sisley","Luxe","Émulsion Écologique Soin Visage","Crème",155.00,"#84a98c","pump",1,0,"Soin équilibrant et revitalisant culte aux plantes.",""],
+      ["Sisley","Luxe","Phyto-Lip Twist Baume Teinté","Lèvres",46.00,"#ec4899","lipstick",1,0,"Crayon baume fondant ultra-facile à appliquer.",""],
+      ["Clé de Peau Beauté","Luxe","Correcteur Visage Anti-Cernes","Anti-cernes",72.00,"#e5c09e","lipstick",1,0,"Stick correcteur crémeux haute couvrance sans marquer.",""],
+      ["Shiseido","Luxe","Ultimune Sérum Concentré Activateur","Sérum",98.00,"#be123c","pump",1,0,"Renforce les défenses de la peau et booste l'éclat.",""],
+      ["Bobbi Brown","Luxe","Vitamin Enriched Face Base","Crème",66.00,"#facc15","jar",0,0,"Crème vitaminée + base de maquillage culte.",""],
+      ["Laura Mercier","Luxe","Translucent Loose Setting Powder","Poudre",47.00,"#f3e5d0","jar",0,0,"Poudre libre transparente qui fixe sans jamais plâtrer.",""],
+      ["By Terry","Luxe","Baume de Rose Soin Lèvres","Baume",50.00,"#f9a8d4","jar",1,0,"Baume nourrissant à la rose iconique.",""],
+      ["Jo Malone London","Luxe","English Pear & Freesia Cologne","Parfum",78.00,"#e7dcc8","bottle",0,0,"Poire fraîche et freesia blanc, frais et élégant.",""],
+      ["Maison Margiela","Luxe","Replica Lazy Sunday Morning","Parfum",75.00,"#e2e8f0","bottle",0,0,"Odeur de draps propres, musc blanc et muguet.",""],
+      ["Narciso Rodriguez","Luxe","For Her Eau de Parfum","Parfum",89.00,"#f4a6c2","bottle",0,0,"Musc poudré, rose et pêche, féminin et doux.",""],
+
+      // === TENDANCE SEPHORA & CLEAN BEAUTY ===
+      ["Rare Beauty","Tendance","Soft Pinch Blush Liquide","Blush",28.00,"#e26d8a","lipstick",0,0,"Ultra-pigmenté : 1 seul mini point sur chaque joue suffit !",""],
+      ["Rare Beauty","Tendance","Positive Light Enlumineur Liquide","Highlighter",29.00,"#f5d0a9","lipstick",0,0,"Éclat soyeux très naturel sur le haut des pommettes.",""],
+      ["Rare Beauty","Tendance","Soft Pinch Huile Teintée Lèvres","Lèvres",24.00,"#db2777","lipstick",0,0,"Gelée fraîche qui laisse une jolie teinte longue tenue.",""],
+      ["Fenty Beauty","Tendance","Gloss Bomb Universal Lip Luminizer","Lèvres",23.00,"#d9778c","lipstick",0,0,"Brillance spectaculaire au beurre de karité, sent la pêche.",""],
+      ["Fenty Beauty","Tendance","Eaze Drop Blurring Skin Tint","Teint",36.00,"#d4a27d","tube",0,0,"Fluide teinté léger qui floute les pores en 2 secondes.",""],
+      ["Fenty Beauty","Tendance","Sun Stalk'r Poudre Bronzante","Bronzer",35.00,"#a46b42","compact",0,0,"Bronzer mat chaleureux facile à estomper.",""],
+      ["Fenty Skin","Tendance","Fat Water Lotion Tonique Pores","Tonique",32.00,"#f4a6c2","bottle",0,0,"Lotion-sérum 2-en-1 qui lisse et illumine le teint.",""],
+      ["NARS","Tendance","Radiant Creamy Concealer Anti-Cernes","Anti-cernes",34.00,"#e5bfa0","mascara",0,0,"L'anti-cernes n°1 : couvre sans filer dans les plis.",""],
+      ["NARS","Tendance","Blush Poudre (Orgasm)","Blush",40.00,"#f08080","compact",0,0,"Rose pêche doré culte qui donne bonne mine à tout le monde.",""],
+      ["Huda Beauty","Tendance","Easy Bake Poudre Libre","Poudre",40.00,"#f6dcc3","jar",0,0,"Floute le contour des yeux et fixe le maquillage toute la journée.",""],
+      ["Kayali","Tendance","Vanilla 28 Eau de Parfum","Parfum",89.00,"#92400e","bottle",0,0,"Vanille gourmande et sucre brun, parfum culte Sephora.",""],
+      ["Benefit","Tendance","Gimme Brow+ Gel Sourcils Teinté","Sourcils",30.00,"#78563c","mascara",0,0,"Brosse mini ultra-simple pour discipliner et étoffer les sourcils.",""],
+      ["Benefit","Tendance","Hoola Poudre Bronzante Mate","Bronzer",39.00,"#b07d56","compact",0,0,"Bronzer mat naturel sans paillettes.",""],
+      ["Benefit","Tendance","BADgal BANG! Mascara Volume","Mascara",31.00,"#1f2937","mascara",0,0,"Volume aérien longue tenue 36h.",""],
+      ["Too Faced","Tendance","Better Than Sex Mascara","Mascara",31.00,"#f4a6c2","mascara",0,0,"Brosse sablier culte pour des cils recourbés et épais.",""],
+      ["Tarte","Tendance","Shape Tape Anti-Cernes","Anti-cernes",32.00,"#e6c3a5","mascara",0,0,"Haute couvrance longue tenue sur les cernes et imperfections.",""],
+      ["MAC","Tendance","Fix+ Brume Fixatrice Hydratante","Poudre",29.00,"#64748b","spray",1,0,"Fond les poudres ensemble pour un teint naturel zéro effet plâtre.",""],
+      ["MAC","Tendance","MACximal Rouge à Lèvres Satin","Lèvres",26.00,"#be185d","lipstick",0,0,"Couleur riche et confortable aux huiles nourrissantes.",""],
+      ["Urban Decay","Tendance","All Nighter Spray Fixateur","Poudre",36.00,"#6b21a8","spray",0,0,"Fait tenir le maquillage jusqu'à 16h sans bouger.",""],
+      ["Summer Fridays","Tendance","Lip Butter Balm Baume Lèvres","Lèvres",26.00,"#f4a28c","tube",1,0,"Baume vegan ultra-fondant à la vanille ou cerise.",""],
+      ["Rhode","Tendance","Peptide Lip Treatment Baume","Lèvres",20.00,"#f5d0d8","tube",1,0,"Soin brillant aux peptides pour des lèvres repulpées.",""],
+      ["Sol de Janeiro","Tendance","Brume Parfumée Cheirosa 62","Parfum",24.00,"#f59e0b","spray",0,0,"Pistache & caramel salé, parfum soleil ultra-addictif.",""],
+      ["Gisou","Tendance","Huile Lèvres au Miel","Lèvres",28.00,"#eab308","bottle",1,0,"Brillance dorée nourrissante au miel Mirsalehi.",""],
+      ["Anastasia Beverly Hills","Tendance","Brow Wiz Crayon Sourcils Fin","Sourcils",27.00,"#6b4f3b","mascara",0,0,"Mine ultra-fine pour dessiner des poils naturels facilement.",""],
+      ["Makeup by Mario","Tendance","SoftSculpt Stick Bronzer","Bronzer",34.00,"#9c6644","lipstick",0,0,"Stick crémeux qui s'estompe au doigt ou au pinceau en 5 secondes.",""],
+      ["Glossier","Tendance","Boy Brow Gel Sourcils","Sourcils",22.00,"#78563c","mascara",1,0,"Cire douce qui coiffe et étoffe les sourcils en 3 secondes.",""],
+      ["Glossier","Tendance","Cloud Paint Blush Crème","Blush",24.00,"#f472b6","tube",0,0,"Blush gel-crème aérien qui s'applique aux doigts.",""],
+      ["Milk Makeup","Tendance","Hydro Grip Primer Base Fixante","Teint",38.00,"#5eead4","pump",1,0,"Base hydratante sans silicone qui accroche le maquillage 12h.",""],
+      ["Saie","Tendance","Glowy Super Gel Enlumineur","Highlighter",29.00,"#f5d0a9","pump",1,0,"Gel lumineux à 75% d'eau pour un éclat frais sans paillettes.",""],
+      ["Merit","Tendance","Flush Balm Blush Crème","Blush",34.00,"#e11d48","compact",1,0,"Blush baume transparent impossible à rater.",""],
+      ["Tower 28","Tendance","SOS Daily Rescue Spray Apaisant","Tonique",28.00,"#fb7185","spray",1,0,"Spray à l'acide hypochloreux conçu exprès pour les peaux sensibles.",""],
+      ["Kosas","Tendance","Revealer Concealer Anti-Cernes","Anti-cernes",30.00,"#e5bfa0","mascara",1,0,"Anti-cernes soin à la caféine et acide hyaluronique.",""],
+      ["Patrick Ta","Tendance","Major Headlines Duo Blush","Blush",39.00,"#f43f5e","compact",0,0,"Duo blush poudre + crème pour une tenue incroyable.",""],
+      ["Refy","Tendance","Brow Sculpt Gel Sourcils","Sourcils",20.00,"#94a3b8","mascara",0,0,"Fixe et sculpte les sourcils effet lamination naturelle.",""],
+      ["Natasha Denona","Tendance","Glam Palette Fards à Paupières","Yeux",69.00,"#94a3b8","compact",0,0,"Les plus beaux neutres doux faciles à estomper.",""],
+      ["IT Cosmetics","Tendance","CC+ Cream SPF50+ Correctrice","Teint",44.00,"#d6a785","pump",1,0,"Sérum anti-âge + protection SPF50+ + couvrance teint unifié.",""],
+      ["BareMinerals","Tendance","Complexion Rescue Gel Teinté SPF30","Teint",39.00,"#dfb899","tube",1,0,"Gel-crème minéral hydratant, adoré des peaux sensibles.",""],
+      ["Morphe","Tendance","Continuous Setting Mist Spray","Poudre",19.00,"#334155","spray",0,0,"Brume ultra-fine qui fixe le maquillage tout en douceur.",""],
+
+      // === PETIT BUDGET & DUPES CULTES ===
+      ["e.l.f.","Petit Budget","Halo Glow Liquid Filter","Highlighter",15.00,"#e4b88d","bottle",0,1,"Éclat lumineux spectaculaire à petit prix !","Charlotte Tilbury Flawless Filter"],
+      ["e.l.f.","Petit Budget","Power Grip Primer Base Fixante","Teint",11.00,"#5eead4","pump",1,1,"Base gel hydratante qui fait tenir le maquillage toute la journée.","Milk Hydro Grip Primer"],
+      ["e.l.f.","Petit Budget","Camo Liquid Blush","Blush",8.00,"#ec4899","lipstick",0,1,"Blush liquide longue tenue super pigmenté.","Rare Beauty Soft Pinch"],
+      ["NYX","Petit Budget","Fat Oil Lip Drip Huile Lèvres","Lèvres",9.95,"#f472b6","bottle",0,1,"Brillance miroir 12h d'hydratation sans coller.","Dior Lip Glow Oil"],
+      ["NYX","Petit Budget","The Brow Glue Gel Sourcils","Sourcils",8.95,"#334155","mascara",0,1,"Fixe les sourcils toute la journée en 1 coup de brosse.","Benefit 24h Brow Setter"],
+      ["NYX","Petit Budget","Buttermelt Blush Poudre","Blush",10.90,"#fb7185","compact",0,1,"Blush fondant enrichi aux beurres végétaux.","NARS Blush"],
+      ["Maybelline","Petit Budget","Mascara Lash Sensational Sky High","Mascara",12.90,"#df8cab","mascara",0,1,"Cils longs et séparés sans paquets, best-seller mondial.","Benefit BADgal BANG!"],
+      ["Maybelline","Petit Budget","Lifter Gloss Acide Hyaluronique","Lèvres",10.90,"#e89bb2","lipstick",0,1,"Gloss hydratant repulpant ultra-brillant.","Fenty Gloss Bomb"],
+      ["Maybelline","Petit Budget","Anti-Âge Effaceur Yeux Anti-Cernes","Anti-cernes",11.50,"#e6c2a2","mascara",0,1,"Embout mousse super facile pour gommer les cernes en 2 secondes.","NARS Radiant Creamy"],
+      ["L'Oréal Paris","Petit Budget","Accord Parfait Sérum Teinté","Teint",17.90,"#cfa07a","dropper",1,1,"Sérum à l'acide hyaluronique teinté : zéro effet masque.","Armani Luminous Silk"],
+      ["L'Oréal Paris","Petit Budget","Lumi Glotion Fluide Illuminateur","Highlighter",14.90,"#e8bf9a","tube",0,1,"Donne un éclat frais de vacances sur tout le visage.","Drunk Elephant D-Bronzi"],
+      ["Bourjois","Petit Budget","Blush Boîte Ronde","Blush",13.90,"#ec7ca4","compact",0,1,"Poudre cuite mythique avec miroir et pinceau intégrés.","Dior Rosy Glow"],
+      ["Kiko Milano","Petit Budget","3D Hydra Lipgloss","Lèvres",11.99,"#f48fb1","lipstick",0,1,"Effet 3D brillant ultra-confortable.","Fenty Gloss Bomb"],
+      ["Kiko Milano","Petit Budget","Velvet Touch Creamy Stick Blush","Blush",10.99,"#e11d48","lipstick",0,1,"Blush stick crémeux qui s'applique aux doigts en 2 secondes.","Merit Flush Balm"],
+      ["Essence","Petit Budget","Lash Princess Mascara Effet Faux Cils","Mascara",4.49,"#10b981","mascara",0,1,"Le mascara culte à moins de 5 € !","Too Faced Better Than Sex"],
+      ["Catrice","Petit Budget","Under Eye Brightener Correcteur","Anti-cernes",4.99,"#fbcfe8","jar",0,1,"Crème rosée qui réveille instantanément les cernes fatigués.","Becca / Smashbox Under Eye"],
+      ["Garnier","Petit Budget","Eau Micellaire Rose Peaux Sensibles","Nettoyant",5.90,"#ec4899","micellar",1,1,"Grand format sans parfum très doux à tout petit prix.","Bioderma Sensibio H2O"],
+      ["The Ordinary","Petit Budget","Acide Hyaluronique 2% + B5","Sérum",9.90,"#64748b","dropper",1,1,"Hydratation pure sans parfum à moins de 10 €.","La Roche-Posay Hyalu B5"],
+      ["The Ordinary","Petit Budget","Niacinamide 10% + Zinc 1%","Sérum",6.90,"#475569","dropper",0,1,"Lisse les pores et régule la brillance à mini prix.",""],
+      ["Rimmel","Petit Budget","Stay Matte Poudre Compacte","Poudre",6.90,"#e7c7a7","compact",0,1,"Poudre matifiante culte à tout petit prix.","Charlotte Tilbury Airbrush"],
+      ["Revolution","Petit Budget","Conceal & Define Anti-Cernes","Anti-cernes",5.99,"#e5bfa0","mascara",0,1,"Couvrance modulable et fini naturel à moins de 6 €.","Tarte Shape Tape"],
+      ["Sheglam","Petit Budget","Color Bloom Blush Liquide","Blush",5.49,"#f472b6","lipstick",0,1,"Blush liquide viral léger avec embout mousse.","Rare Beauty Soft Pinch"],
+      ["Wet n Wild","Petit Budget","MegaGlo Highlighter Poudre","Highlighter",6.90,"#f5d0a9","compact",0,1,"Éclat doré lumineux à mini prix.",""],
+      ["Milani","Petit Budget","Baked Blush (Luminoso)","Blush",12.90,"#fb923c","compact",0,1,"Blush pêche lumineux culte effet bonne mine.","NARS Orgasm"],
+      ["Sephora Collection","Petit Budget","Pinceau Teint & Blush Pro","Pinceaux",14.99,"#1e293b","mascara",1,1,"Poils ultra-doux vegan qui ne piquent jamais les peaux sensibles.",""],
+      ["Sephora Collection","Petit Budget","Best Skin Ever Anti-Cernes","Anti-cernes",15.99,"#e6c3a5","mascara",1,1,"Anti-cernes hydratant sans effet matière.","NARS Radiant Creamy"]
+    ];
+
+    const CATALOG = RAW_CATALOG.map((r, i) => ({
+      cid: "cat_" + i + "_" + r[0].toLowerCase().replace(/[^a-z0-9]/g, ""),
+      brand: r[0], seg: r[1], name: r[2], cat: r[3], price: r[4],
+      color: r[5], shape: r[6], sensitive: !!r[7], isBudget: !!r[8],
+      desc: r[9], dupe: r[10] || ""
+    }));
+
+    const ALL_BRANDS = Array.from(
+      CATALOG.reduce((map, p) => {
+        if (!map.has(p.brand)) map.set(p.brand, { n: p.brand, s: p.seg, catCount: 0 });
+        map.get(p.brand).catCount++;
+        return map;
+      }, new Map()).values()
+    ).sort((a, b) => a.n.localeCompare(b.n));
+
+    // =========================================================================
+    // 4. ROUTINES PEAU SENSIBLE & ASTUCES MAKE-UP SPÉCIAL MAMAN
+    // =========================================================================
+    const ROUTINE_MORNING = [
+      { id: "m1", title: "1. Réveiller la peau tout en douceur", tip: "Juste un pschitt d'Eau Thermale (Avène) ou un coton d'eau micellaire. Jamais d'eau trop chaude !" },
+      { id: "m2", title: "2. Hydrater & apaiser", tip: "Une noisette de crème peau sensible (Toleriane, Biology ou CeraVe) en massant vers le haut." },
+      { id: "m3", title: "3. Protéger & unifier", tip: "Protection solaire SPF50+ ou Erborian CC Red Correct pour effacer les rougeurs tout de suite." }
+    ];
+    const ROUTINE_EVENING = [
+      { id: "e1", title: "1. Démaquiller sans frotter", tip: "Poser le coton imbibé 5 secondes sur les yeux pour dissoudre le mascara, puis glisser doucement." },
+      { id: "e2", title: "2. Nettoyer à l'eau tiède", tip: "Crème lavante sans savon (CeraVe), rincer à l'eau tiède et tamponner avec une serviette propre." },
+      { id: "e3", title: "3. Réparer pendant la nuit", tip: "Sérum hydratant + crème apaisante (ou Cicaplast B5+ sur les zones qui tiraillent)." }
+    ];
+
+    const MAKEUP_TIPS = [
+      {
+        title: "🌟 1. Teint lumineux (zéro effet masque)",
+        items: [
+          "💧 Toujours mettre sa <strong>crème hydratante 5 minutes avant</strong> le maquillage pour qu'il ne file pas.",
+          "🟢 Rougeurs sur les joues ou le nez ? <strong>Erborian CC Red Correct</strong> aux doigts : la crème verte devient beige toute seule !",
+          "👆 Moins on met de produit, plus ça rajeunit : <strong>1 petite goutte au centre du visage</strong> qu'on étire vers l'extérieur."
+        ]
+      },
+      {
+        title: "👁️ 2. Agrandir le regard (yeux sensibles)",
+        items: [
+          "✨ Pose l'anti-cernes uniquement dans le <strong>coin interne de l'œil</strong> (là où c'est le plus foncé) et tapote au doigt, sans en mettre trop.",
+          "🖤 Mascara spécial yeux sensibles (<strong>Toleriane</strong> ou <strong>Hypnôse</strong>) : pose la brosse à la racine et fais un petit zigzag vers le haut.",
+          "✏️ Préfère un crayon <strong>marron chaud ou prune</strong> plutôt que noir pur : ça adoucit immédiatement le regard !"
+        ]
+      },
+      {
+        title: "💗 3. Le Blush effet « coup de frais / lift »",
+        items: [
+          "😊 Ne le mets plus tout en bas de la joue : pose-le sur le <strong>haut de la pommette</strong> en remontant légèrement vers la tempe !",
+          "🌸 Si c'est un blush liquide (Rare Beauty, e.l.f.), mets <strong>1 tout petit point sur ta main</strong> d'abord pour ne pas en mettre trop."
+        ]
+      },
+      {
+        title: "💋 4. Lèvres douces & bonne mine facile",
+        items: [
+          "🍯 Un baume teinté ou une huile (<strong>Dior Lip Glow, Clarins, NYX Fat Oil</strong>) s'applique <strong>sans miroir</strong> et ne file jamais !",
+          "🌙 Le soir, mets une couche de baume (Avène Cold Cream ou Laneige) pour te réveiller avec des lèvres toutes lisses."
+        ]
+      },
+      {
+        title: "🧴 5. L'ordre exact pour ne plus hésiter",
+        items: [
+          "<strong>Étape 1 :</strong> Nettoyant / Eau Thermale → <strong>Étape 2 :</strong> Sérum (le plus liquide) → <strong>Étape 3 :</strong> Crème hydratante.",
+          "<strong>Étape 4 :</strong> Crème solaire SPF → <strong>Étape 5 :</strong> Teint / CC Crème → <strong>Étape 6 :</strong> Anti-cernes → <strong>Étape 7 :</strong> Blush, Yeux & Lèvres !",
+          "💡 Règle d'or : on va toujours <strong>du plus liquide au plus épais</strong>."
+        ]
+      },
+      {
+        title: "🧹 6. Entretien & dates (important peau sensible !)",
+        items: [
+          "🧼 Lave tes pinceaux et éponges <strong>1 fois par semaine</strong> à l'eau tiède + savon doux pour éviter rougeurs et boutons.",
+          "📅 Sur chaque flacon, regarde le petit pot ouvert : <strong>6M</strong> = 6 mois après ouverture (mascara !), <strong>12M</strong> = 1 an (crèmes, fonds de teint)."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. ÉTAT, SAUVEGARDE LOCALE & SYNCHRO CLOUD TEMPS RÉEL
+    // =========================================================================
+    const LOCAL_KEY = "glowbag_v3_state";
+    let authMode = "login";
+    let isGuestMode = false;
+    let currentTab = "trousse";
+    let trousseOpen = true;
+    let trousseFilter = "Tout";
+    let trousseSearch = "";
+    let skinSubTab = "sensible";     // 'sensible' | 'mes-soins'
+    let skinCatFilter = "Tout";
+    let catViewMode = "produits";    // 'produits' | 'marques'
+    let catFilter = "Tout";
+    let brandSegFilter = "Toutes";
+    let catSearch = "";
+    let selectedBrand = null;
+    let stockSubTab = "enstock";     // 'enstock' | 'racheter'
+    let pendingPoint = null;
+    let toastTimer = null;
+
+    const todayKey = () => {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    };
+
+    function createStarterProducts() {
+      const picks = [
+        CATALOG.find(c => c.brand === "Bioderma"),
+        CATALOG.find(c => c.brand === "La Roche-Posay"),
+        CATALOG.find(c => c.brand === "Avène"),
+        CATALOG.find(c => c.brand === "Erborian")
+      ].filter(Boolean);
+      return picks.map((c, i) => ({
+        id: "p_init_" + i,
+        cid: c.cid,
+        name: c.name, brand: c.brand, cat: c.cat, price: c.price,
+        qty: 1, shade: "", color: c.color, shape: c.shape, img: "",
+        note: c.desc, sensitive: c.sensitive, essential: i < 2, isBudget: c.isBudget, dupe: c.dupe
+      }));
+    }
+
+    let state = {
+      ownerName: "Maman",
+      products: [],
+      looks: [],
+      routineDone: {},
+      theme: "rose-glamour",
+      mode: "light",
+      font: "normal"
+    };
+
+    function setSyncPill(text, ok) {
+      const el = document.getElementById("syncBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = ok ? "var(--ok-soft)" : "var(--warn-soft)";
+      el.style.color = ok ? "var(--ok)" : "var(--text)";
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function saveData() {
+      saveLocal();
+      updateBadges();
+      if (gbUser && gbDb) {
+        setSyncPill("☁️ Sauvegarde...", false);
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushToCloud, 700);
+      }
+    }
+
+    async function pushToCloud() {
+      if (!gbUser || !gbDb) return;
+      const uid = gbUser.uid;
+      try {
+        const mediaUploads = [];
+        const lightProducts = state.products.map(p => {
+          const copy = { ...p };
+          if (copy.img && copy.img.length > 150) {
+            const mk = "p_" + copy.id;
+            copy.hasCloudImg = true;
+            if (syncedMedia[mk] !== copy.img) mediaUploads.push({ key: mk, data: copy.img });
+            copy.img = "";
+          }
+          return copy;
+        });
+        const lightLooks = state.looks.map((lk, i) => {
+          const copy = { ...lk };
+          if (copy.img && copy.img.length > 150) {
+            const mk = "look_" + i;
+            copy.hasCloudImg = true;
+            if (syncedMedia[mk] !== copy.img) mediaUploads.push({ key: mk, data: copy.img });
+            copy.img = "";
+          }
+          return copy;
+        });
+
+        await gbDb.collection("glowbag_users").doc(uid).set({
+          updatedAt: Date.now(),
+          writerId: clientInstanceId,
+          ownerName: state.ownerName || "Maman",
+          theme: state.theme || "rose-glamour",
+          mode: state.mode || "light",
+          font: state.font || "normal",
+          routineDone: state.routineDone || {},
+          products: lightProducts,
+          looks: lightLooks
+        }, { merge: true });
+
+        for (const item of mediaUploads) {
+          await gbDb.collection("glowbag_users").doc(uid).collection("media").doc(item.key).set({
+            data: item.data, updatedAt: Date.now()
+          });
+          syncedMedia[item.key] = item.data;
+        }
+        setSyncPill("☁️ Sauvegardé", true);
+      } catch (err) {
+        setSyncPill("💾 Local", false);
+      }
+    }
+
+    function applyCloudDoc(d, mediaMap) {
+      if (!d || typeof d !== "object") return;
+      if (d.ownerName) state.ownerName = d.ownerName;
+      if (d.theme) state.theme = d.theme;
+      if (d.mode) state.mode = d.mode;
+      if (d.font) state.font = d.font;
+      if (d.routineDone && typeof d.routineDone === "object") state.routineDone = d.routineDone;
+      if (Array.isArray(d.products)) {
+        state.products = d.products.map(p => {
+          const copy = { ...p };
+          const mk = "p_" + copy.id;
+          if (!copy.img && mediaMap[mk]) copy.img = mediaMap[mk];
+          else if (!copy.img && syncedMedia[mk]) copy.img = syncedMedia[mk];
+          return copy;
+        });
+      }
+      if (Array.isArray(d.looks)) {
+        state.looks = d.looks.map((lk, i) => {
+          const copy = { ...lk };
+          const mk = "look_" + i;
+          if (!copy.img && mediaMap[mk]) copy.img = mediaMap[mk];
+          else if (!copy.img && syncedMedia[mk]) copy.img = syncedMedia[mk];
+          return copy;
+        });
+      }
+      saveLocal();
+      applyAppearance();
+      updateBadges();
+      renderTab();
+    }
+
+    async function hydrateFromCloud(uid) {
+      if (!gbDb || !uid) return;
+      setSyncPill("☁️ Chargement...", false);
+      try {
+        const ref = gbDb.collection("glowbag_users").doc(uid);
+        const snap = await ref.get();
+        if (snap.exists) {
+          const mSnap = await ref.collection("media").get();
+          const mMap = {};
+          mSnap.forEach(doc => {
+            const md = doc.data();
+            if (md && md.data) { mMap[doc.id] = md.data; syncedMedia[doc.id] = md.data; }
+          });
+          applyCloudDoc(snap.data(), mMap);
+          setSyncPill("☁️ Sauvegardé", true);
+        } else {
+          if (!state.products.length) state.products = createStarterProducts();
+          await pushToCloud();
+        }
+        if (gbUnsub) { gbUnsub(); gbUnsub = null; }
+        gbUnsub = ref.onSnapshot(async liveSnap => {
+          if (!liveSnap.exists) return;
+          const d = liveSnap.data();
+          if (!d || d.writerId === clientInstanceId) return;
+          const mSnap = await ref.collection("media").get();
+          const mMap = {};
+          mSnap.forEach(doc => {
+            const md = doc.data();
+            if (md && md.data) { mMap[doc.id] = md.data; syncedMedia[doc.id] = md.data; }
+          });
+          applyCloudDoc(d, mMap);
+        });
+      } catch (err) {
+        setSyncPill("💾 Local", false);
+      }
+    }
+
+    // =========================================================================
+    // 6. CONNEXION (TÉLÉPHONE OU EMAIL + MOT DE PASSE)
+    // =========================================================================
+    function identifierToEmail(raw) {
+      const s = String(raw || "").trim();
+      if (s.includes("@")) return s.toLowerCase();
+      let digits = s.replace(/[^\d]/g, "");
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      else if (digits.startsWith("0") && digits.length >= 9) {
+        digits = (digits.startsWith("06") || digits.startsWith("07") ? "33" : "32") + digits.slice(1);
+      }
+      if (digits.length >= 6) return digits + "@phone.glowbag.app";
+      return s.toLowerCase().replace(/[^a-z0-9]/g, "") + "@user.glowbag.app";
+    }
 
     function setAuthMode(m) {
       authMode = m;
       document.querySelectorAll(".auth-tab").forEach((b, i) => b.classList.toggle("active", (i === 0 && m === "login") || (i === 1 && m === "signup")));
-      document.getElementById("authSubmitBtn").textContent = m === "login" ? "Se connecter" : "Créer mon compte";
+      document.getElementById("authNameWrap").style.display = m === "signup" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = m === "login" ? "✨ Ouvrir ma trousse" : "✨ Créer mon compte";
       document.getElementById("authError").textContent = "";
     }
+
     function togglePw() {
       const inp = document.getElementById("authPass");
       inp.type = inp.type === "password" ? "text" : "password";
     }
-    function handleAuth(e) {
-      e.preventDefault();
-      const u = document.getElementById("authUser").value.trim();
-      const p = document.getElementById("authPass").value;
-      const err = document.getElementById("authError");
-      if (u.length < 2) { err.textContent = "Nom d'utilisateur trop court."; return; }
-      if (p.length < 6) { err.textContent = "Le mot de passe doit contenir au moins 6 caractères."; return; }
 
-      const users = safeGet("glowbag_users", {});
-      const key = u.toLowerCase();
-      if (authMode === "signup") {
-        if (users[key]) { err.textContent = "Ce nom d'utilisateur existe déjà."; return; }
-        users[key] = { name: u, pw: btoa(unescape(encodeURIComponent(p))) };
-        safeSet("glowbag_users", users);
-      } else {
-        if (!users[key] || users[key].pw !== btoa(unescape(encodeURIComponent(p)))) {
-          err.textContent = "Nom d'utilisateur ou mot de passe incorrect.";
-          return;
+    async function handleAuth(e) {
+      e.preventDefault();
+      const ident = document.getElementById("authIdent").value.trim();
+      const pass = document.getElementById("authPass").value;
+      const nameVal = (document.getElementById("authName").value || "").trim();
+      const errEl = document.getElementById("authError");
+      const btn = document.getElementById("authSubmitBtn");
+      errEl.textContent = "";
+
+      if (ident.length < 3) { errEl.textContent = "Entre ton numéro de téléphone ou ton email."; return; }
+      if (pass.length < 6) { errEl.textContent = "Le mot de passe doit faire au moins 6 caractères."; return; }
+      if (!gbAuth) { continueOffline(); return; }
+
+      const email = identifierToEmail(ident);
+      btn.disabled = true;
+      btn.textContent = "Connexion...";
+      try {
+        if (authMode === "signup") {
+          const res = await gbAuth.createUserWithEmailAndPassword(email, pass);
+          if (nameVal) {
+            state.ownerName = nameVal;
+            try { await res.user.updateProfile({ displayName: nameVal }); } catch {}
+          }
+          gbUser = res.user;
+        } else {
+          const res = await gbAuth.signInWithEmailAndPassword(email, pass);
+          gbUser = res.user;
+          if (gbUser.displayName) state.ownerName = gbUser.displayName;
         }
+        isGuestMode = false;
+        enterApp(true);
+      } catch (err) {
+        const code = (err && err.code) || "";
+        if (code === "auth/email-already-in-use") {
+          setAuthMode("login");
+          errEl.textContent = "Ce compte existe déjà ! Clique sur « Se connecter ».";
+        } else if (code === "auth/weak-password") {
+          errEl.textContent = "Mot de passe trop court (min. 6 caractères).";
+        } else {
+          errEl.textContent = "Numéro/email ou mot de passe incorrect. Si c'est ta première fois, clique sur « Créer un compte » !";
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "login" ? "✨ Ouvrir ma trousse" : "✨ Créer mon compte";
       }
-      currentUser = users[key].name;
-      safeSet("glowbag_session", currentUser);
-      enterApp();
     }
+
+    function continueOffline() {
+      isGuestMode = true;
+      gbUser = null;
+      try { localStorage.setItem("glowbag_guest", "1"); } catch {}
+      enterApp(false);
+    }
+
     function logout() {
-      currentUser = null;
-      try { localStorage.removeItem("glowbag_session"); } catch {}
+      if (gbUnsub) { gbUnsub(); gbUnsub = null; }
+      try { localStorage.removeItem("glowbag_guest"); } catch {}
+      if (gbAuth && gbUser) gbAuth.signOut().catch(() => {});
+      gbUser = null;
+      isGuestMode = false;
       document.getElementById("appScreen").style.display = "none";
       document.getElementById("authScreen").style.display = "flex";
     }
-    function enterApp() {
-      loadUserData();
-      document.getElementById("authScreen").style.display = "none";
-      document.getElementById("appScreen").style.display = "block";
-      document.getElementById("sideUser").textContent = currentUser;
-      populateBrandsDatalist();
-      renderThemeGrid();
-      updateBadges();
-      goTab("trousse");
+
+    function migrateLegacyGlowBagData() {
+      try {
+        if (localStorage.getItem("glowbag_v3_migrated") === "1") return;
+        const foundProducts = [];
+        const foundLooks = [];
+        let foundName = "";
+        let foundTheme = "";
+        let foundMode = "";
+        const oldSession = JSON.parse(localStorage.getItem("glowbag_session") || "null");
+        if (oldSession) foundName = String(oldSession);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("glowbag_data_")) {
+            try {
+              const d = JSON.parse(localStorage.getItem(k) || "null");
+              if (d && Array.isArray(d.products)) {
+                d.products.forEach(p => {
+                  if (p && p.name && !foundProducts.some(x => x.id === p.id)) {
+                    foundProducts.push({
+                      ...p,
+                      shape: p.shape || inferShape(p.cat),
+                      note: p.note || "",
+                      sensitive: !!p.sensitive
+                    });
+                  }
+                });
+              }
+              if (d && Array.isArray(d.looks) && d.looks.length && !foundLooks.length) foundLooks.push(...d.looks);
+              if (d && d.theme && !foundTheme) foundTheme = d.theme;
+              if (d && d.mode && !foundMode) foundMode = d.mode;
+            } catch {}
+          }
+        }
+        if (foundName && (!state.ownerName || state.ownerName === "Maman")) state.ownerName = foundName;
+        if (foundTheme) state.theme = foundTheme;
+        if (foundMode) state.mode = foundMode;
+        if (foundProducts.length) {
+          const existingIds = new Set(state.products.map(p => p.id));
+          foundProducts.forEach(p => { if (!existingIds.has(p.id)) state.products.push(p); });
+        }
+        if (foundLooks.length && !state.looks.length) state.looks = foundLooks;
+        localStorage.setItem("glowbag_v3_migrated", "1");
+        saveLocal();
+      } catch {}
     }
 
-    function applyTheme() {
-      document.documentElement.setAttribute("data-theme", state.theme || "rose-glamour");
+    function enterApp(useCloud) {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch {}
+      migrateLegacyGlowBagData();
+      if (!state.products.length && !useCloud) { state.products = createStarterProducts(); saveLocal(); }
+
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      applyAppearance();
+      updateBadges();
+      goTab("trousse");
+
+      if (useCloud && gbUser) {
+        hydrateFromCloud(gbUser.uid);
+      } else {
+        setSyncPill("💾 Sur cet appareil", false);
+      }
+    }
+
+    // =========================================================================
+    // 7. APPARENCE, THÈMES PAILLETTES & PACKSHOTS PRODUITS
+    // =========================================================================
+    function applyAppearance() {
+      const th = THEMES.find(t => t.id === state.theme) || THEMES[0];
+      document.documentElement.setAttribute("data-theme", th.id);
       document.documentElement.setAttribute("data-mode", state.mode || "light");
+      document.documentElement.setAttribute("data-font", state.font || "normal");
+
+      const svgHtml = makeGlitterIconSVG(th.c, th.c2);
+      ["authLogoSlot", "sideLogoSlot", "mobileLogoSlot"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svgHtml;
+      });
+      const fav = document.getElementById("dynamicFavicon");
+      if (fav) fav.href = "data:image/svg+xml," + encodeURIComponent(svgHtml);
+
       const mBtn = document.getElementById("modeBtn");
       const mmBtn = document.getElementById("modalModeBtn");
+      const fBtn = document.getElementById("fontBtn");
       if (mBtn) mBtn.textContent = state.mode === "dark" ? "☀️" : "🌙";
-      if (mmBtn) mmBtn.textContent = state.mode === "dark" ? "Passer en Clair" : "Passer en Sombre";
+      if (mmBtn) mmBtn.textContent = state.mode === "dark" ? "Passer en Clair ☀️" : "Passer en Sombre 🌙";
+      if (fBtn) fBtn.textContent = state.font === "large" ? "A- Normal" : "A+ Grand";
+      const metaTc = document.getElementById("metaThemeColor");
+      if (metaTc) metaTc.setAttribute("content", state.mode === "dark" ? "#160e13" : "#fff4f8");
+      const greet = document.getElementById("sideGreeting");
+      if (greet) greet.textContent = "Trousse de " + (state.ownerName || "Maman") + " ✨";
     }
-    function setTheme(id) { state.theme = id; applyTheme(); saveUserData(); renderThemeGrid(); }
-    function toggleMode() { state.mode = state.mode === "dark" ? "light" : "dark"; applyTheme(); saveUserData(); }
+
+    function setTheme(id) { state.theme = id; applyAppearance(); saveData(); renderThemeGrid(); }
+    function toggleMode() { state.mode = state.mode === "dark" ? "light" : "dark"; applyAppearance(); saveData(); }
+    function toggleFontSize() {
+      state.font = state.font === "large" ? "normal" : "large";
+      applyAppearance(); saveData();
+      showToast(state.font === "large" ? "🔎 Grand texte activé !" : "Texte taille normale");
+    }
     function openThemeModal() { renderThemeGrid(); document.getElementById("themeModal").classList.add("show"); }
     function renderThemeGrid() {
       const el = document.getElementById("themeGrid");
       if (!el) return;
       el.innerHTML = THEMES.map(t => `
         <button type="button" class="theme-chip ${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')">
-          <span class="theme-dot" style="background:${t.c}"></span>${t.name}
+          <span class="theme-mini-ico">${makeGlitterIconSVG(t.c, t.c2)}</span>
+          <span>${t.name}</span>
         </button>`).join("");
     }
     function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
 
-    function populateBrandsDatalist() {
-      document.getElementById("brandsDatalist").innerHTML = BRANDS.map(b => `<option value="${b.n}">`).join("");
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const fmtPrice = v => Number(v || 0).toFixed(2).replace(".", ",") + " €";
+
+    function inferShape(cat) {
+      if (cat === "Nettoyant") return "micellar";
+      if (cat === "Tonique") return "spray";
+      if (cat === "Sérum") return "dropper";
+      if (cat === "Mascara" || cat === "Anti-cernes" || cat === "Sourcils" || cat === "Pinceaux") return "mascara";
+      if (cat === "Lèvres" || cat === "Baume") return "lipstick";
+      if (cat === "Blush" || cat === "Bronzer" || cat === "Poudre" || cat === "Yeux") return "compact";
+      if (cat === "Parfum" || cat === "Highlighter") return "bottle";
+      return "tube";
+    }
+
+    function productPackshotSVG(item) {
+      const c = item.color || "#d84a7c";
+      const brandShort = esc((item.brand || "GLOW").toUpperCase().slice(0, 14));
+      const shape = item.shape || inferShape(item.cat);
+      const glit = `<circle cx="34" cy="28" r="2.2" fill="#fff" opacity=".8"/><circle cx="148" cy="36" r="2" fill="${c}" opacity=".45"/><circle cx="142" cy="112" r="2.4" fill="#fff" opacity=".8"/>`;
+
+      if (shape === "spray") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="134" rx="34" ry="7" fill="rgba(0,0,0,0.12)"/>
+          <rect x="66" y="34" width="48" height="98" rx="14" fill="#fff" stroke="${c}" stroke-width="2"/>
+          <rect x="66" y="54" width="48" height="52" fill="${c}" opacity="0.18"/>
+          <path d="M74 34 L74 22 Q74 16 80 16 L100 16 Q106 16 106 22 L106 34 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="83" y="21" width="14" height="6" rx="2" fill="${c}"/>
+          <rect x="72" y="64" width="36" height="4" rx="2" fill="${c}"/>
+          <text x="90" y="84" text-anchor="middle" font-size="8.2" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+          <text x="90" y="96" text-anchor="middle" font-size="7" font-weight="700" fill="${c}" font-family="sans-serif">BRUME</text>
+        </svg>`;
+      }
+      if (shape === "micellar") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="134" rx="36" ry="7" fill="rgba(0,0,0,0.12)"/>
+          <rect x="61" y="40" width="58" height="92" rx="18" fill="#fff" fill-opacity="0.94" stroke="${c}" stroke-width="2"/>
+          <rect x="63" y="62" width="54" height="68" rx="15" fill="${c}" opacity="0.16"/>
+          <rect x="75" y="16" width="30" height="24" rx="7" fill="${c}"/>
+          <rect x="68" y="66" width="44" height="40" rx="8" fill="#fff" stroke="${c}" stroke-opacity="0.35"/>
+          <text x="90" y="84" text-anchor="middle" font-size="8.2" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+          <text x="90" y="96" text-anchor="middle" font-size="7" font-weight="700" fill="${c}" font-family="sans-serif">H2O</text>
+        </svg>`;
+      }
+      if (shape === "pump") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="135" rx="38" ry="7" fill="rgba(0,0,0,0.12)"/>
+          <path d="M84 28 L84 18 L108 18 L112 22 L106 24 L94 24 L94 28 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="77" y="28" width="26" height="14" rx="4" fill="#e2e8f0"/>
+          <rect x="58" y="40" width="64" height="93" rx="15" fill="#fff" stroke="${c}" stroke-width="2"/>
+          <rect x="58" y="48" width="64" height="20" fill="${c}"/>
+          <text x="90" y="61" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff" font-family="sans-serif">${brandShort}</text>
+          <rect x="68" y="80" width="44" height="5" rx="2.5" fill="${c}" opacity="0.3"/>
+          <rect x="74" y="91" width="32" height="4" rx="2" fill="#94a3b8" opacity="0.4"/>
+        </svg>`;
+      }
+      if (shape === "dropper") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="134" rx="30" ry="7" fill="rgba(0,0,0,0.12)"/>
+          <path d="M82 14 Q90 8 98 14 L98 30 L82 30 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="77" y="30" width="26" height="12" rx="3" fill="#e2e8f0"/>
+          <rect x="65" y="42" width="50" height="90" rx="14" fill="${c}" fill-opacity="0.82" stroke="${c}" stroke-width="1.5"/>
+          <rect x="70" y="62" width="40" height="50" rx="6" fill="#fff" fill-opacity="0.95"/>
+          <text x="90" y="83" text-anchor="middle" font-size="7.8" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+          <text x="90" y="96" text-anchor="middle" font-size="7" font-weight="800" fill="${c}" font-family="sans-serif">SÉRUM</text>
+        </svg>`;
+      }
+      if (shape === "jar") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="132" rx="44" ry="8" fill="rgba(0,0,0,0.14)"/>
+          <rect x="50" y="62" width="80" height="68" rx="18" fill="#fff" stroke="${c}" stroke-width="2.2"/>
+          <rect x="52" y="76" width="76" height="52" rx="15" fill="${c}" opacity="0.16"/>
+          <rect x="46" y="42" width="88" height="24" rx="10" fill="${c}"/>
+          <rect x="52" y="47" width="76" height="5" rx="2.5" fill="#fff" opacity="0.35"/>
+          <text x="90" y="99" text-anchor="middle" font-size="8.5" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+          <text x="90" y="112" text-anchor="middle" font-size="7" font-weight="700" fill="${c}" font-family="sans-serif">CRÈME</text>
+        </svg>`;
+      }
+      if (shape === "mascara") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="135" rx="22" ry="6" fill="rgba(0,0,0,0.14)"/>
+          <rect x="76" y="16" width="28" height="44" rx="8" fill="#1e1b24"/>
+          <rect x="76" y="56" width="28" height="76" rx="10" fill="${c}" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+          <rect x="76" y="56" width="28" height="7" fill="#f3d27a"/>
+          <rect x="81" y="22" width="4" height="104" rx="2" fill="#fff" opacity="0.28"/>
+          <text x="90" y="97" text-anchor="middle" font-size="7.2" font-weight="900" fill="#fff" font-family="sans-serif">${brandShort}</text>
+        </svg>`;
+      }
+      if (shape === "lipstick") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="135" rx="24" ry="6" fill="rgba(0,0,0,0.14)"/>
+          <path d="M79 58 L79 26 Q83 14 95 22 L101 34 L101 58 Z" fill="${c}"/>
+          <rect x="74" y="56" width="32" height="22" rx="4" fill="#f6d88c" stroke="#d4a135" stroke-width="1"/>
+          <rect x="71" y="76" width="38" height="56" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/>
+          <rect x="71" y="76" width="38" height="56" rx="9" fill="${c}" opacity="0.22"/>
+          <text x="90" y="108" text-anchor="middle" font-size="7.8" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+        </svg>`;
+      }
+      if (shape === "compact") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="132" rx="42" ry="8" fill="rgba(0,0,0,0.14)"/>
+          <circle cx="90" cy="48" r="32" fill="#f8fafc" stroke="${c}" stroke-width="3"/>
+          <circle cx="90" cy="48" r="26" fill="#e2e8f0" opacity="0.7"/>
+          <ellipse cx="90" cy="100" rx="38" ry="26" fill="#fff" stroke="${c}" stroke-width="3"/>
+          <ellipse cx="90" cy="100" rx="30" ry="19" fill="${c}"/>
+          <ellipse cx="82" cy="94" rx="12" ry="5" fill="#fff" opacity="0.28"/>
+          <text x="90" y="51" text-anchor="middle" font-size="7.5" font-weight="900" fill="#334155" font-family="sans-serif">${brandShort}</text>
+        </svg>`;
+      }
+      if (shape === "bottle") {
+        return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+          <ellipse cx="90" cy="134" rx="36" ry="7" fill="rgba(0,0,0,0.14)"/>
+          <rect x="77" y="18" width="26" height="22" rx="5" fill="#e5b94c"/>
+          <rect x="60" y="40" width="60" height="92" rx="12" fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="2"/>
+          <rect x="64" y="48" width="52" height="80" rx="9" fill="${c}" opacity="0.78"/>
+          <rect x="68" y="68" width="44" height="36" rx="6" fill="#fff" fill-opacity="0.95"/>
+          <text x="90" y="89" text-anchor="middle" font-size="8.2" font-weight="900" fill="#2c1b23" font-family="sans-serif">${brandShort}</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 180 150" width="148" height="126">${glit}
+        <ellipse cx="90" cy="135" rx="30" ry="6" fill="rgba(0,0,0,0.12)"/>
+        <path d="M58 22 L122 22 L112 108 L68 108 Z" fill="#fff" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="58" y="22" width="64" height="10" fill="${c}" opacity="0.25"/>
+        <rect x="65" y="46" width="50" height="18" rx="4" fill="${c}"/>
+        <text x="90" y="58" text-anchor="middle" font-size="7.8" font-weight="900" fill="#fff" font-family="sans-serif">${brandShort}</text>
+        <rect x="73" y="74" width="34" height="5" rx="2.5" fill="${c}" opacity="0.35"/>
+        <rect x="74" y="108" width="32" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION & RENDU DES 6 ONGLETS
+    // =========================================================================
+    function updateBadges() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("bdg-trousse", state.products.filter(x => x.qty > 0).length);
+      set("bdg-skincare", state.products.filter(x => SKINCARE_CATS.includes(x.cat)).length);
+      set("bdg-catalogue", CATALOG.length);
+      set("bdg-stock", state.products.filter(x => x.qty === 0).length);
+      set("bdg-budget", state.products.filter(x => x.isBudget || (x.price > 0 && x.price <= 15)).length);
     }
 
     function goTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".nav-item,.bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       const titles = {
-        trousse: ["Ma Trousse", "Clique sur la fermeture éclair pour ouvrir ta trousse"],
-        skincare: ["Skincare", "Tous tes soins visage & routines"],
-        marques: ["Marques", `${BRANDS.length}+ marques Maquillage & Skincare`],
-        stock: ["En stock", "Tous tes produits disponibles (quantité ≥ 1)"],
-        racheter: ["À racheter", "Ta liste de réassort (quantité = 0)"],
-        budget: ["Petit Budget", "Tes pépites abordables & dupes"],
-        looks: ["Looks & Flèches", "Importe une photo et pointe tes produits"]
+        trousse: ["Ma Trousse ✨", "Ta trousse à paillettes & tous tes produits"],
+        skincare: ["Skincare & Peau Sensible 🌸", "Ta routine douce, tes soins & conseils pharmacie"],
+        catalogue: ["Catalogue Sephora & Pharmacie", CATALOG.length + " produits et " + ALL_BRANDS.length + " marques avec prix"],
+        stock: ["Gestion du Stock 📦", "Séparé clairement : En stock vs À racheter"],
+        budget: ["Petit Budget & Dupes 💎", "Les meilleures pépites pas chères & dupes de luxe"],
+        astuces: ["Astuces Make-Up & Looks ✨", "Conseils faciles, ordre d'application, looks & aide"]
       };
       document.getElementById("pageTitle").textContent = titles[tab][0];
       document.getElementById("pageSub").textContent = titles[tab][1];
       renderTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function updateBadges() {
-      const p = state.products;
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set("bdg-trousse", p.length);
-      set("bdg-skincare", p.filter(x => SKINCARE_CATS.includes(x.cat)).length);
-      set("bdg-marques", BRANDS.length);
-      set("bdg-stock", p.filter(x => x.qty > 0).length);
-      set("bdg-racheter", p.filter(x => x.qty === 0).length);
-      set("bdg-budget", p.filter(x => x.isBudget).length);
-      set("bdg-looks", state.looks.length);
-    }
-
-    function productCardHTML(p) {
-      const img = p.img
-        ? `<img src="${p.img}" alt="${p.name}" onerror="this.remove()" />`
-        : `<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="${p.color || '#e887a3'}" opacity=".85"/><circle cx="24" cy="24" r="6" fill="#fff" opacity=".45"/></svg>`;
+    function myProductCardHTML(p) {
+      const visual = p.img ? `<img src="${p.img}" alt="${esc(p.name)}" onerror="this.style.display='none'" />` : productPackshotSVG(p);
+      const isEmpty = (Number(p.qty) || 0) === 0;
       return `
         <div class="glass product-card">
-          <button class="star-btn" onclick="toggleEssential('${p.id}')" title="Indispensable">${p.essential ? "⭐" : "☆"}</button>
-          <div class="prod-img">${img}</div>
-          <div class="prod-brand">${esc(p.brand)}</div>
-          <h3 class="prod-name">${esc(p.name)}</h3>
-          <div class="prod-meta">
-            <span>${esc(p.cat)}</span>
-            ${p.shade ? `• <span class="swatch" style="background:${p.color}"></span> ${esc(p.shade)}` : ""}
+          <div class="prod-visual">
+            ${visual}
+            ${p.sensitive ? `<span class="sens-tag">🌸 Peau sensible</span>` : ""}
+            <button class="star-btn" onclick="toggleEssential('${p.id}')" title="Favori">${p.essential ? "⭐" : "☆"}</button>
+            <span class="price-tag">${fmtPrice(p.price)}</span>
           </div>
-          ${p.dupe ? `<div style="font-size:11.5px;color:var(--accent);font-weight:600;">Dupe de : ${esc(p.dupe)}</div>` : ""}
-          <div style="font-size:14px;font-weight:800;">${Number(p.price || 0).toFixed(2)} €</div>
+          <div class="prod-brand">${esc(p.brand)} • ${esc(p.cat)}</div>
+          <h3 class="prod-name">${esc(p.name)}</h3>
+          ${p.shade ? `<div class="prod-meta"><span class="swatch" style="background:${esc(p.color || '#e887a3')}"></span> Teinte : ${esc(p.shade)}</div>` : ""}
+          ${p.dupe ? `<div><span class="dupe-tag">💎 Dupe de : ${esc(p.dupe)}</span></div>` : ""}
+          ${p.note ? `<p class="prod-desc">${esc(p.note)}</p>` : ""}
           <div class="prod-actions">
-            <div class="qty-ctrl">
-              <button onclick="chgQty('${p.id}',-1)">-</button>
-              <span style="font-size:13px;font-weight:700;min-width:18px;text-align:center;">${p.qty}</span>
-              <button onclick="chgQty('${p.id}',1)">+</button>
-            </div>
-            <div style="display:flex;gap:4px;">
-              <button class="btn btn-sm" onclick="openProductModal('${p.id}')">✏️</button>
-              <button class="btn btn-sm btn-danger" onclick="delProduct('${p.id}')">🗑️</button>
+            ${isEmpty
+              ? `<button class="btn btn-ok btn-sm" style="flex:1;" onclick="markBought('${p.id}')">✓ Je l'ai acheté !</button>`
+              : `<div class="qty-ctrl">
+                   <button onclick="chgQty('${p.id}',-1)">−</button>
+                   <span style="font-size:14.5px;font-weight:900;min-width:18px;text-align:center;">${p.qty}</span>
+                   <button onclick="chgQty('${p.id}',1)">+</button>
+                 </div>
+                 <button class="btn btn-soft btn-sm" onclick="markFinished('${p.id}')">🛒 Fini</button>`
+            }
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-sm" onclick="openProductModal('${p.id}')" title="Modifier">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="delProduct('${p.id}')" title="Supprimer">🗑️</button>
             </div>
           </div>
         </div>`;
     }
-    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function catalogCardHTML(c) {
+      const existing = state.products.find(p => p.cid === c.cid || (p.name.toLowerCase() === c.name.toLowerCase() && p.brand.toLowerCase() === c.brand.toLowerCase()));
+      const inBag = existing && existing.qty > 0;
+      const inList = existing && existing.qty === 0;
+      return `
+        <div class="glass product-card">
+          <div class="prod-visual">
+            ${productPackshotSVG(c)}
+            ${c.sensitive ? `<span class="sens-tag">🌸 Peau sensible</span>` : ""}
+            <span class="price-tag">${fmtPrice(c.price)}</span>
+          </div>
+          <div class="prod-brand">${esc(c.brand)} • ${esc(c.cat)}</div>
+          <h3 class="prod-name">${esc(c.name)}</h3>
+          ${c.dupe ? `<div><span class="dupe-tag">💎 Dupe de : ${esc(c.dupe)}</span></div>` : ""}
+          <p class="prod-desc">${esc(c.desc)}</p>
+          <div class="prod-actions">
+            <button class="btn ${inBag ? 'btn-ok' : 'btn-primary'} btn-sm" style="flex:1;" onclick="addFromCatalog('${c.cid}', 1)">
+              ${inBag ? "✓ Dans ma trousse" : "+ J'ai ce produit"}
+            </button>
+            <button class="btn ${inList ? 'btn-ok' : 'btn-soft'} btn-sm" onclick="addFromCatalog('${c.cid}', 0)">
+              ${inList ? "✓ À acheter" : "🛒 À racheter"}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function toggleRoutineStep(stepId) {
+      const tk = todayKey();
+      if (!state.routineDone || typeof state.routineDone !== "object") state.routineDone = {};
+      if (!Array.isArray(state.routineDone[tk])) state.routineDone[tk] = [];
+      const arr = state.routineDone[tk];
+      const idx = arr.indexOf(stepId);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(stepId);
+      saveData(); renderTab();
+      if (idx < 0) showToast("Bravo ! Étape faite ✓");
+    }
 
     function renderTab() {
       const box = document.getElementById("tabContent");
+
+      // === 1. TROUSSE PAILLETÉE ===
       if (currentTab === "trousse") {
-        let items = state.products;
-        if (trousseFilter === "Indispensables") items = items.filter(x => x.essential);
-        else if (trousseFilter !== "Toutes") items = items.filter(x => x.cat === trousseFilter);
+        let items = state.products.filter(x => x.qty > 0);
+        if (trousseFilter === "Favoris") items = items.filter(x => x.essential);
+        else if (trousseFilter === "Peau sensible") items = items.filter(x => x.sensitive);
+        else if (trousseFilter === "Skincare") items = items.filter(x => SKINCARE_CATS.includes(x.cat));
+        else if (trousseFilter === "Maquillage") items = items.filter(x => !SKINCARE_CATS.includes(x.cat));
+
+        if (trousseSearch.trim()) {
+          const q = trousseSearch.trim().toLowerCase();
+          items = items.filter(x => (x.name + " " + x.brand + " " + x.cat).toLowerCase().includes(q));
+        }
+
+        const totalInBag = state.products.filter(x => x.qty > 0).length;
+        const totalToBuy = state.products.filter(x => x.qty === 0).length;
+
         box.innerHTML = `
           <div class="trousse-wrap">
             <div class="trousse ${trousseOpen ? 'open' : ''}" onclick="trousseOpen=!trousseOpen;renderTab()">
               <div class="trousse-zipper"></div>
               <div class="trousse-pull"></div>
+              <span class="trousse-star" style="left:14%;top:32%;">✨</span>
+              <span class="trousse-star" style="right:14%;top:28%;animation-delay:.7s;">✦</span>
+              <span class="trousse-star" style="left:22%;bottom:18%;animation-delay:1.2s;">✦</span>
+              <span class="trousse-star" style="right:18%;bottom:20%;animation-delay:.4s;">✨</span>
               <div class="trousse-plate">
-                <div class="gb">GB</div>
-                <div class="hint">${trousseOpen ? "✨ Trousse ouverte — clique pour fermer" : "Clique pour ouvrir ta trousse"}</div>
+                <div class="gb">GB ✨</div>
+                <div class="hint">${trousseOpen ? "Trousse ouverte (" + totalInBag + " produits) — clique pour fermer" : "Clique ici pour ouvrir ta trousse (" + totalInBag + " produits)"}</div>
               </div>
             </div>
           </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Ajouter mon produit</button>
+            <button class="btn btn-soft btn-sm" onclick="goTab('catalogue')">🛍️ Catalogue (${CATALOG.length} produits)</button>
+            ${totalToBuy ? `<button class="btn btn-soft btn-sm" onclick="stockSubTab='racheter';goTab('stock')">🛒 ${totalToBuy} à racheter</button>` : ""}
+          </div>
+
           ${trousseOpen ? `
+            <input type="search" placeholder="🔎 Chercher dans ma trousse (ex : Dior, Avène, blush...)" value="${esc(trousseSearch)}" oninput="trousseSearch=this.value;renderTab()" />
             <div class="pills">
-              ${["Toutes","Indispensables","Teint","Blush","Yeux","Mascara","Lèvres","Sérum","Crème"].map(f =>
-                `<button class="pill ${trousseFilter===f?'active':''}" onclick="trousseFilter='${f}';renderTab()">${f==='Indispensables'?'⭐ Indispensables':f}</button>`
-              ).join("")}
+              ${["Tout", "⭐ Favoris", "🌸 Peau sensible", "💄 Maquillage", "🧴 Skincare"].map(label => {
+                const key = label.replace(/^[^\wÀ-ÿ]+\s*/, "");
+                return `<button class="pill ${trousseFilter === key ? 'active' : ''}" onclick="trousseFilter='${key}';renderTab()">${label}</button>`;
+              }).join("")}
             </div>
-            ${items.length ? `<div class="grid">${items.map(productCardHTML).join("")}</div>` : `<div class="glass empty"><div class="emoji">👜</div>Ta trousse est vide. Clique sur <strong>+ Ajouter</strong> pour ranger ton premier produit !</div>`}
-          ` : `<div class="glass empty"><div class="emoji">✨</div>Ta trousse contient <strong>${state.products.length}</strong> produit(s). Clique dessus pour l'ouvrir.</div>`}
+            ${items.length
+              ? `<div class="grid">${items.map(myProductCardHTML).join("")}</div>`
+              : `<div class="glass empty"><div class="emoji">👜</div><p style="font-weight:700;margin:0 0 10px;">Aucun produit dans cette catégorie.</p><button class="btn btn-primary" onclick="goTab('catalogue')">🛍️ Choisir dans le catalogue</button></div>`}
+          ` : `<div class="glass empty"><div class="emoji">✨</div>Ta trousse à paillettes contient <strong>${totalInBag} produit(s)</strong>. Clique dessus pour l'ouvrir !</div>`}
         `;
-      } else if (currentTab === "skincare") {
-        const items = state.products.filter(x => SKINCARE_CATS.includes(x.cat));
-        box.innerHTML = items.length ? `<div class="grid">${items.map(productCardHTML).join("")}</div>`
-          : `<div class="glass empty"><div class="emoji">🧴</div>Aucun soin Skincare pour l'instant. Clique sur <strong>+ Ajouter</strong> et choisis une catégorie Skincare.</div>`;
-      } else if (currentTab === "marques") {
+      }
+
+      // === 2. SKINCARE + PEAU SENSIBLE ===
+      else if (currentTab === "skincare") {
+        const mySkincare = state.products.filter(x => SKINCARE_CATS.includes(x.cat));
+        const tk = todayKey();
+        const doneArr = (state.routineDone && Array.isArray(state.routineDone[tk])) ? state.routineDone[tk] : [];
+        const sensCatalog = CATALOG.filter(c => c.sensitive);
+
+        box.innerHTML = `
+          <div class="glass seg-bar">
+            <button class="seg-btn ${skinSubTab === 'sensible' ? 'active' : ''}" onclick="skinSubTab='sensible';renderTab()">🌸 Peau Sensible &amp; Routine</button>
+            <button class="seg-btn ${skinSubTab === 'mes-soins' ? 'active' : ''}" onclick="skinSubTab='mes-soins';renderTab()">🧴 Mes Soins (${mySkincare.length})</button>
+          </div>
+
+          ${skinSubTab === "sensible" ? `
+            <div class="hero-banner">
+              <div>
+                <h2>🌸 Spécial Peau Sensible</h2>
+                <p>Routine toute douce à cocher chaque jour + les meilleurs soins de pharmacie sans parfum.</p>
+              </div>
+              <div class="hero-stats"><span class="hero-pill">🧴 ${sensCatalog.length} soins doux</span></div>
+            </div>
+
+            <div class="routine-grid">
+              <div class="glass routine-card">
+                <h3>☀️ Routine du Matin <span class="badge">${ROUTINE_MORNING.filter(s => doneArr.includes(s.id)).length}/3</span></h3>
+                ${ROUTINE_MORNING.map(s => {
+                  const isDone = doneArr.includes(s.id);
+                  return `<div class="step-item ${isDone ? 'done' : ''}" onclick="toggleRoutineStep('${s.id}')">
+                    <div class="step-check">${isDone ? "✓" : ""}</div>
+                    <div><div class="step-title">${s.title}</div><div class="step-tip">${s.tip}</div></div>
+                  </div>`;
+                }).join("")}
+              </div>
+              <div class="glass routine-card">
+                <h3>🌙 Routine du Soir <span class="badge">${ROUTINE_EVENING.filter(s => doneArr.includes(s.id)).length}/3</span></h3>
+                ${ROUTINE_EVENING.map(s => {
+                  const isDone = doneArr.includes(s.id);
+                  return `<div class="step-item ${isDone ? 'done' : ''}" onclick="toggleRoutineStep('${s.id}')">
+                    <div class="step-check">${isDone ? "✓" : ""}</div>
+                    <div><div class="step-title">${s.title}</div><div class="step-tip">${s.tip}</div></div>
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="sos-box">
+              <strong>🆘 Peau qui rougit ou tiraille aujourd'hui ?</strong>
+              <p style="margin:6px 0 0;font-size:calc(13.2px * var(--font-scale));">
+                <strong>1.</strong> Un pschitt d'Eau Thermale Avène → <strong>2.</strong> Tamponner doucement sans frotter → <strong>3.</strong> Une bonne couche de Cicaplast Baume B5+ ou Cicalfate+ le soir.
+              </p>
+            </div>
+
+            <div class="tips-grid">
+              <div class="glass tip-card">
+                <h3 style="color:var(--ok);">✅ Les 5 bons réflexes</h3>
+                <ul class="tip-list">
+                  <li>💧 Eau <strong>tiède</strong> uniquement (jamais brûlante).</li>
+                  <li>🧻 <strong>Tamponner</strong> avec la serviette au lieu de frotter.</li>
+                  <li>🧴 Rester simple : <strong>3 soins max</strong> suffisent !</li>
+                  <li>🌸 Privilégier <strong>« Sans parfum »</strong> et <strong>« Sans alcool »</strong>.</li>
+                  <li>✋ Toujours tester une nouvelle crème sur le <strong>poignet</strong>.</li>
+                </ul>
+              </div>
+              <div class="glass tip-card">
+                <h3 style="color:var(--danger);">❌ Les pièges à éviter</h3>
+                <ul class="tip-list">
+                  <li>🚫 Gommages à gros grains qui irritent la peau.</li>
+                  <li>🚫 Crèmes très parfumées ou huiles essentielles pures.</li>
+                  <li>🚫 Changer de crème toutes les semaines.</li>
+                  <li>🚫 Lingettes démaquillantes classiques.</li>
+                  <li>🚫 Soleil sans protection SPF (déclenche les rougeurs).</li>
+                </ul>
+              </div>
+            </div>
+
+            <h2 style="margin:8px 0 12px;font-size:calc(18px * var(--font-scale));">🧴 Soins recommandés Peau Sensible (${sensCatalog.length})</h2>
+            <div class="grid">${sensCatalog.map(catalogCardHTML).join("")}</div>
+          ` : `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Ajouter un soin</button>
+              <button class="btn btn-soft btn-sm" onclick="catFilter='Skincare';goTab('catalogue')">🛍️ Voir tout le Skincare</button>
+            </div>
+            <div class="pills">
+              ${["Tout", ...SKINCARE_CATS].map(c => `<button class="pill ${skinCatFilter === c ? 'active' : ''}" onclick="skinCatFilter='${c}';renderTab()">${c}</button>`).join("")}
+            </div>
+            ${(() => {
+              const list = skinCatFilter === "Tout" ? mySkincare : mySkincare.filter(x => x.cat === skinCatFilter);
+              return list.length
+                ? `<div class="grid">${list.map(myProductCardHTML).join("")}</div>`
+                : `<div class="glass empty"><div class="emoji">🧴</div>Aucun soin enregistré ici pour le moment. Va dans <strong>Peau Sensible</strong> ou le <strong>Catalogue</strong> pour ajouter tes crèmes en 1 clic !</div>`;
+            })()}
+          `}
+        `;
+      }
+
+      // === 3. CATALOGUE SEPHORA + MARQUES ===
+      else if (currentTab === "catalogue") {
         if (selectedBrand) {
-          const items = state.products.filter(x => x.brand.toLowerCase() === selectedBrand.toLowerCase());
+          const brandItems = CATALOG.filter(c => c.brand === selectedBrand);
           box.innerHTML = `
             <button class="btn btn-sm" style="margin-bottom:14px;" onclick="selectedBrand=null;renderTab()">← Toutes les marques</button>
-            <h2 style="margin:0 0 12px;">${esc(selectedBrand)} (${items.length})</h2>
-            ${items.length ? `<div class="grid">${items.map(productCardHTML).join("")}</div>` : `<div class="glass empty">Tu n'as encore aucun produit ${esc(selectedBrand)}.</div>`}
+            <h2 style="margin:0 0 12px;">${esc(selectedBrand)} (${brandItems.length} produits)</h2>
+            <div class="grid">${brandItems.map(catalogCardHTML).join("")}</div>
           `;
-        } else {
-          const filtered = BRANDS.filter(b => (brandSeg === "Toutes" || b.s === brandSeg) && b.n.toLowerCase().includes(brandSearch.toLowerCase()));
-          box.innerHTML = `
-            <input placeholder="Rechercher une marque..." value="${esc(brandSearch)}" oninput="brandSearch=this.value;renderTab()" style="margin-bottom:10px;" />
-            <div class="pills">${["Toutes","Luxe","Tendance","Petit Budget","Skincare","K-Beauty"].map(s => `<button class="pill ${brandSeg===s?'active':''}" onclick="brandSeg='${s}';renderTab()">${s}</button>`).join("")}</div>
-            <div class="brand-grid">${filtered.map(b => {
-              const cnt = state.products.filter(p => p.brand.toLowerCase() === b.n.toLowerCase()).length;
-              return `<div class="glass brand-card" onclick="selectedBrand='${esc(b.n)}';renderTab()"><div class="b-name">${esc(b.n)}</div><div class="b-seg">${b.s}</div><div class="b-cnt">${cnt} produit(s)</div></div>`;
-            }).join("")}</div>`;
+          return;
         }
-      } else if (currentTab === "stock") {
-        const items = state.products.filter(x => x.qty > 0);
-        const total = items.reduce((s, x) => s + (Number(x.price || 0) * x.qty), 0);
+
+        let list = CATALOG;
+        if (catFilter === "Maquillage") list = list.filter(x => !SKINCARE_CATS.includes(x.cat));
+        else if (catFilter === "Skincare") list = list.filter(x => SKINCARE_CATS.includes(x.cat));
+        else if (catFilter === "Peau sensible") list = list.filter(x => x.sensitive);
+        else if (catFilter === "Luxe") list = list.filter(x => x.seg === "Luxe");
+        else if (catFilter === "Tendance") list = list.filter(x => x.seg === "Tendance");
+        else if (catFilter === "Pharmacie") list = list.filter(x => x.seg === "Pharmacie");
+        else if (catFilter === "K-Beauty") list = list.filter(x => x.seg === "K-Beauty");
+        else if (catFilter === "Petit Budget") list = list.filter(x => x.isBudget || x.price <= 15);
+
+        if (catSearch.trim()) {
+          const q = catSearch.trim().toLowerCase();
+          list = list.filter(x => (x.name + " " + x.brand + " " + x.cat + " " + x.desc + " " + x.dupe).toLowerCase().includes(q));
+        }
+
         box.innerHTML = `
-          <div class="stats-grid">
-            <div class="glass stat-card"><div class="stat-val">${total.toFixed(2)} €</div><div class="stat-lbl">Valeur totale du stock</div></div>
-            <div class="glass stat-card"><div class="stat-val">${items.reduce((s,x)=>s+x.qty,0)}</div><div class="stat-lbl">Articles en stock</div></div>
+          <div class="glass seg-bar">
+            <button class="seg-btn ${catViewMode === 'produits' ? 'active' : ''}" onclick="catViewMode='produits';renderTab()">✨ Produits (${CATALOG.length})</button>
+            <button class="seg-btn ${catViewMode === 'marques' ? 'active' : ''}" onclick="catViewMode='marques';renderTab()">🏷️ Marques (${ALL_BRANDS.length})</button>
           </div>
-          ${items.length ? `<div class="grid">${items.map(productCardHTML).join("")}</div>` : `<div class="glass empty"><div class="emoji">📦</div>Aucun produit en stock.</div>`}`;
-      } else if (currentTab === "racheter") {
-        const items = state.products.filter(x => x.qty === 0);
-        const est = items.reduce((s, x) => s + Number(x.price || 0), 0);
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+            <input type="search" style="flex:1;min-width:210px;" placeholder="🔎 Chercher Dior, Chanel, Rare Beauty, Avène, mascara, blush..." value="${esc(catSearch)}" oninput="catSearch=this.value;renderTab()" />
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Autre produit</button>
+          </div>
+
+          ${catViewMode === "produits" ? `
+            <div class="pills">
+              ${["Tout", "💄 Maquillage", "🧴 Skincare", "🌸 Peau sensible", "👑 Luxe", "🔥 Tendance", "💊 Pharmacie", "🇰🇷 K-Beauty", "💎 Petit Budget"].map(label => {
+                const key = label.replace(/^[^\wÀ-ÿ]+\s*/, "");
+                return `<button class="pill ${catFilter === key ? 'active' : ''}" onclick="catFilter='${key}';renderTab()">${label}</button>`;
+              }).join("")}
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;"><strong>${list.length}</strong> produit(s) trouvé(s) — clique simplement sur <strong>+ J'ai ce produit</strong> ou <strong>🛒 À racheter</strong>.</p>
+            <div class="grid">${list.map(catalogCardHTML).join("")}</div>
+          ` : `
+            <div class="pills">
+              ${["Toutes", "👑 Luxe", "🔥 Tendance", "💊 Pharmacie", "🧴 Skincare", "🇰🇷 K-Beauty", "💎 Petit Budget"].map(label => {
+                const key = label.replace(/^[^\wÀ-ÿ]+\s*/, "");
+                return `<button class="pill ${brandSegFilter === key ? 'active' : ''}" onclick="brandSegFilter='${key}';renderTab()">${label}</button>`;
+              }).join("")}
+            </div>
+            <div class="brand-grid">${ALL_BRANDS.filter(b => (brandSegFilter === "Toutes" || b.s === brandSegFilter) && (!catSearch.trim() || b.n.toLowerCase().includes(catSearch.toLowerCase()))).map(b => {
+              const owned = state.products.filter(p => p.brand.toLowerCase() === b.n.toLowerCase() && p.qty > 0).length;
+              return `<div class="glass brand-card" onclick="selectedBrand='${esc(b.n)}';renderTab()">
+                <div class="b-name">${esc(b.n)}</div>
+                <div class="b-seg">${esc(b.s)} • ${b.catCount} prod.</div>
+                <div class="b-cnt">${owned ? "✓ " + owned + " dans ma trousse" : "Voir les produits →"}</div>
+              </div>`;
+            }).join("")}</div>
+          `}
+        `;
+      }
+
+      // === 4. STOCK SÉPARÉ : EN STOCK vs À RACHETER ===
+      else if (currentTab === "stock") {
+        const inStock = state.products.filter(x => x.qty > 0);
+        const toBuy = state.products.filter(x => x.qty === 0);
+        const stockValue = inStock.reduce((s, x) => s + (Number(x.price || 0) * x.qty), 0);
+        const stockUnits = inStock.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+        const buyBudget = toBuy.reduce((s, x) => s + Number(x.price || 0), 0);
+
         box.innerHTML = `
-          <div class="stats-grid">
-            <div class="glass stat-card"><div class="stat-val">${est.toFixed(2)} €</div><div class="stat-lbl">Budget estimé à racheter</div></div>
-            <div class="glass stat-card"><div class="stat-val">${items.length}</div><div class="stat-lbl">Produits épuisés</div></div>
+          <div class="glass seg-bar">
+            <button class="seg-btn ${stockSubTab === 'enstock' ? 'active' : ''}" onclick="stockSubTab='enstock';renderTab()">✅ En stock (${inStock.length})</button>
+            <button class="seg-btn ${stockSubTab === 'racheter' ? 'active' : ''}" onclick="stockSubTab='racheter';renderTab()">🛒 À racheter (${toBuy.length})</button>
           </div>
-          <div style="margin-bottom:14px;"><button class="btn btn-primary btn-sm" onclick="openProductModal(null,0)">+ Ajouter à racheter</button></div>
-          ${items.length ? `<div class="grid">${items.map(p => productCardHTML(p)).join("")}</div>` : `<div class="glass empty"><div class="emoji">🛒</div>Rien à racheter pour le moment !</div>`}`;
-      } else if (currentTab === "budget") {
-        const items = state.products.filter(x => x.isBudget);
-        box.innerHTML = items.length ? `<div class="grid">${items.map(productCardHTML).join("")}</div>`
-          : `<div class="glass empty"><div class="emoji">💎</div>Ajoute tes pépites pas chères ou dupes en cochant <strong>Petit Budget</strong>.</div>`;
-      } else if (currentTab === "looks") {
+
+          ${stockSubTab === "enstock" ? `
+            <div class="hero-banner">
+              <div>
+                <h2>✅ Produits que tu as en stock</h2>
+                <p>Quand un flacon est terminé, clique sur « 🛒 Fini » pour l'envoyer dans À racheter.</p>
+              </div>
+              <div class="hero-stats">
+                <span class="hero-pill">📦 ${stockUnits} articles</span>
+                <span class="hero-pill">💶 Valeur : ${fmtPrice(stockValue)}</span>
+              </div>
+            </div>
+            ${inStock.length
+              ? `<div class="grid">${inStock.map(myProductCardHTML).join("")}</div>`
+              : `<div class="glass empty"><div class="emoji">📦</div>Aucun produit en stock pour l'instant.</div>`}
+          ` : `
+            <div class="hero-banner">
+              <div>
+                <h2>🛒 Liste À racheter</h2>
+                <p>En magasin ou pharmacie, clique sur « ✓ Je l'ai acheté ! » pour le remettre dans ton stock.</p>
+              </div>
+              <div class="hero-stats">
+                <span class="hero-pill">🛒 ${toBuy.length} produit(s)</span>
+                <span class="hero-pill">💶 Budget : ${fmtPrice(buyBudget)}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-primary btn-sm" onclick="openProductModal(null, 0)">+ Ajouter à racheter</button>
+              <button class="btn btn-soft btn-sm" onclick="goTab('catalogue')">🛍️ Choisir dans le catalogue</button>
+            </div>
+            ${toBuy.length
+              ? `<div class="grid">${toBuy.map(myProductCardHTML).join("")}</div>`
+              : `<div class="glass empty"><div class="emoji">🎉</div>Tu as tout en stock, rien à racheter pour le moment !</div>`}
+          `}
+        `;
+      }
+
+      // === 5. PETIT BUDGET & DUPES ===
+      else if (currentTab === "budget") {
+        const myBudget = state.products.filter(x => x.isBudget || (Number(x.price || 0) > 0 && Number(x.price) <= 15));
+        const catBudget = CATALOG.filter(c => c.isBudget || c.price <= 15);
+
+        box.innerHTML = `
+          <div class="hero-banner">
+            <div>
+              <h2>💎 Petit Budget &amp; Dupes de Luxe</h2>
+              <p>Les meilleures pépites pas chères (≤ 15 €) et leurs équivalents de grandes marques.</p>
+            </div>
+            <div class="hero-stats"><span class="hero-pill">💎 ${catBudget.length} pépites</span></div>
+          </div>
+
+          <h3 style="margin:6px 0 10px;">⭐ Mes produits Petit Budget (${myBudget.length})</h3>
+          ${myBudget.length
+            ? `<div class="grid" style="margin-bottom:22px;">${myBudget.map(myProductCardHTML).join("")}</div>`
+            : `<div class="glass empty" style="margin-bottom:20px;padding:22px;">Ajoute un produit petit budget ci-dessous ou coche <strong>💎 Petit Budget</strong> sur tes produits !</div>`}
+
+          <h3 style="margin:6px 0 12px;">🛍️ Sélection Dupes &amp; Petits Prix (${catBudget.length})</h3>
+          <div class="grid">${catBudget.map(catalogCardHTML).join("")}</div>
+        `;
+      }
+
+      // === 6. ASTUCES MAKE-UP, LOOKS & AIDE ===
+      else if (currentTab === "astuces") {
         const look = state.looks[0] || null;
         box.innerHTML = `
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <label class="btn btn-primary" style="margin:0;cursor:pointer;">📸 Importer une photo<input type="file" accept="image/*" style="display:none;" onchange="uploadLookPhoto(event)"/></label>
-            ${look ? `<button class="btn btn-danger" onclick="clearLook()">Supprimer le look</button>` : ""}
-          </div>
-          ${look ? `
-            <p style="font-size:12.5px;color:var(--muted);text-align:center;">Clique n'importe où sur la photo pour ajouter une flèche (toujours contenue dans le cadre).</p>
-            <div class="look-stage" id="lookStage" onclick="onLookClick(event)">
-              <img src="${look.img}" alt="Look" />
-              <svg class="look-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                ${(look.tags || []).map(t => `<line x1="${t.x}" y1="${t.y}" x2="${t.lx}" y2="${t.ly}" stroke="#fff" stroke-width="0.9"/><circle cx="${t.x}" cy="${t.y}" r="1.8" fill="var(--accent)" stroke="#fff" stroke-width="0.7"/>`).join("")}
-              </svg>
-              ${(look.tags || []).map((t, i) => `<div class="look-tag" style="left:${t.lx}%;top:${t.ly}%;" onclick="event.stopPropagation();delTag(${i})" title="Cliquer pour supprimer">${esc(t.label)} ×</div>`).join("")}
+          <div class="hero-banner">
+            <div>
+              <h2>✨ Astuces Make-Up &amp; Beauté Faciles</h2>
+              <p>Toutes les petites techniques simples pour un rendu frais, naturel et lumineux sans prise de tête !</p>
             </div>
-          ` : `<div class="glass empty"><div class="emoji">📸</div>Importe une photo de ton maquillage pour pointer tes produits avec des flèches !</div>`}`;
+          </div>
+
+          <div class="tips-grid">
+            ${MAKEUP_TIPS.map(card => `
+              <div class="glass tip-card">
+                <h3>${card.title}</h3>
+                <ul class="tip-list">${card.items.map(it => `<li>${it}</li>`).join("")}</ul>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="glass" style="padding:18px;margin-bottom:16px;">
+            <h2 style="margin:0 0 8px;font-size:calc(18px * var(--font-scale));">📸 Mes Looks (photo + flèches)</h2>
+            <p style="margin:0 0 12px;color:var(--muted);font-size:calc(13px * var(--font-scale));">Importe une photo d'un maquillage réussi, puis clique sur la photo pour noter quel produit tu as mis !</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="margin:0;cursor:pointer;">📸 Importer une photo<input type="file" accept="image/*" style="display:none;" onchange="uploadLookPhoto(event)"/></label>
+              ${look ? `<button class="btn btn-danger btn-sm" onclick="clearLook()">Supprimer le look</button>` : ""}
+            </div>
+            ${look ? `
+              <div class="look-stage" id="lookStage" onclick="onLookClick(event)">
+                <img src="${look.img}" alt="Look" />
+                <svg class="look-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  ${(look.tags || []).map(t => `<line x1="${t.x}" y1="${t.y}" x2="${t.lx}" y2="${t.ly}" stroke="#fff" stroke-width="0.9"/><circle cx="${t.x}" cy="${t.y}" r="1.8" fill="var(--accent)" stroke="#fff" stroke-width="0.7"/>`).join("")}
+                </svg>
+                ${(look.tags || []).map((t, i) => `<div class="look-tag" style="left:${t.lx}%;top:${t.ly}%;" onclick="event.stopPropagation();delTag(${i})">${esc(t.label)} ×</div>`).join("")}
+              </div>` : ""}
+          </div>
+
+          <div class="glass" style="padding:18px;">
+            <h2 style="margin:0 0 10px;font-size:calc(18px * var(--font-scale));">⚙️ Réglages &amp; Compte</h2>
+            <label>Ton prénom affiché</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="ownerNameInput" value="${esc(state.ownerName || 'Maman')}" style="flex:1;min-width:160px;" />
+              <button class="btn btn-primary btn-sm" onclick="saveOwnerName()">Enregistrer</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <button class="btn btn-soft btn-sm" onclick="toggleFontSize()">🔎 Texte : ${state.font === 'large' ? 'Grand' : 'Normal'}</button>
+              <button class="btn btn-soft btn-sm" onclick="openThemeModal()">✨ Thèmes paillettes (16)</button>
+              <button class="btn btn-soft btn-sm" onclick="checkGlowBagAutoUpdate(true)">🔄 Mise à jour (v${APP_VERSION})</button>
+              <button class="btn btn-danger btn-sm" onclick="logout()">↪ Changer de compte / Déconnexion</button>
+            </div>
+          </div>
+        `;
       }
     }
 
-    function openProductModal(id = null, defaultQty = 1) {
-      const m = document.getElementById("productModal");
-      if (id) {
-        const p = state.products.find(x => x.id === id);
-        if (!p) return;
-        document.getElementById("prodModalTitle").textContent = "Modifier le produit";
-        document.getElementById("pId").value = p.id;
-        document.getElementById("pName").value = p.name;
-        document.getElementById("pBrand").value = p.brand;
-        document.getElementById("pCat").value = p.cat;
-        document.getElementById("pPrice").value = p.price;
-        document.getElementById("pQty").value = p.qty;
-        document.getElementById("pShade").value = p.shade || "";
-        document.getElementById("pColor").value = p.color || "#e887a3";
-        document.getElementById("pImg").value = p.img || "";
-        document.getElementById("pEssential").checked = !!p.essential;
-        document.getElementById("pBudget").checked = !!p.isBudget;
-        document.getElementById("pDupe").value = p.dupe || "";
-      } else {
-        document.getElementById("prodModalTitle").textContent = "Ajouter un produit";
-        document.getElementById("pId").value = "";
-        document.getElementById("pName").value = "";
-        document.getElementById("pBrand").value = "";
-        document.getElementById("pPrice").value = "0";
-        document.getElementById("pQty").value = defaultQty;
-        document.getElementById("pShade").value = "";
-        document.getElementById("pColor").value = "#e887a3";
-        document.getElementById("pImg").value = "";
-        document.getElementById("pEssential").checked = false;
-        document.getElementById("pBudget").checked = false;
-        document.getElementById("pDupe").value = "";
+    // =========================================================================
+    // 9. ACTIONS PRODUITS & LOOKS
+    // =========================================================================
+    function saveOwnerName() {
+      state.ownerName = (document.getElementById("ownerNameInput").value || "").trim() || "Maman";
+      applyAppearance(); saveData();
+      showToast("Prénom enregistré : " + state.ownerName + " ✓");
+    }
+
+    function addFromCatalog(cid, targetQty) {
+      const c = CATALOG.find(x => x.cid === cid);
+      if (!c) return;
+      const existing = state.products.find(p => p.cid === cid || (p.name.toLowerCase() === c.name.toLowerCase() && p.brand.toLowerCase() === c.brand.toLowerCase()));
+      if (existing) {
+        existing.qty = targetQty === 0 ? 0 : Math.max(1, existing.qty);
+        saveData(); renderTab();
+        showToast(targetQty === 0 ? "🛒 Mis dans À racheter !" : "✓ Déjà dans ta trousse !");
+        return;
       }
-      m.classList.add("show");
+      state.products.unshift({
+        id: "p_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        cid: c.cid, name: c.name, brand: c.brand, cat: c.cat, price: c.price,
+        qty: targetQty, shade: "", color: c.color, shape: c.shape, img: "",
+        note: c.desc, sensitive: !!c.sensitive, essential: false, isBudget: !!c.isBudget, dupe: c.dupe || ""
+      });
+      saveData(); renderTab();
+      showToast(targetQty === 0 ? "🛒 Ajouté dans À racheter !" : "✨ Ajouté dans ta trousse !");
     }
-    function handleProdFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { document.getElementById("pImg").value = r.result; };
-      r.readAsDataURL(f);
+
+    function markFinished(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      p.qty = 0; saveData(); renderTab();
+      showToast("🛒 « " + p.name + " » déplacé dans À racheter !");
     }
-    function saveProduct(e) {
-      e.preventDefault();
-      const id = document.getElementById("pId").value || ("p_" + Date.now());
-      const obj = {
-        id,
-        name: document.getElementById("pName").value.trim(),
-        brand: document.getElementById("pBrand").value.trim(),
-        cat: document.getElementById("pCat").value,
-        price: parseFloat(document.getElementById("pPrice").value) || 0,
-        qty: Math.max(0, parseInt(document.getElementById("pQty").value, 10) || 0),
-        shade: document.getElementById("pShade").value.trim(),
-        color: document.getElementById("pColor").value,
-        img: document.getElementById("pImg").value.trim(),
-        essential: document.getElementById("pEssential").checked,
-        isBudget: document.getElementById("pBudget").checked,
-        dupe: document.getElementById("pDupe").value.trim()
-      };
-      const idx = state.products.findIndex(x => x.id === id);
-      if (idx >= 0) state.products[idx] = obj; else state.products.unshift(obj);
-      saveUserData();
-      closeModal("productModal");
-      renderTab();
+    function markBought(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      p.qty = 1; saveData(); renderTab();
+      showToast("✓ « " + p.name + " » remis dans ton Stock !");
+    }
+    function chgQty(id, d) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      p.qty = Math.max(0, (Number(p.qty) || 0) + d);
+      saveData(); renderTab();
+      if (p.qty === 0) showToast("🛒 Mis dans À racheter !");
+    }
+    function toggleEssential(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      p.essential = !p.essential; saveData(); renderTab();
+      showToast(p.essential ? "⭐ Ajouté aux favoris !" : "Retiré des favoris");
     }
     function delProduct(id) {
       if (!confirm("Supprimer ce produit ?")) return;
       state.products = state.products.filter(x => x.id !== id);
-      saveUserData(); renderTab();
+      saveData(); renderTab();
+      showToast("Produit supprimé");
     }
-    function chgQty(id, d) {
-      const p = state.products.find(x => x.id === id); if (!p) return;
-      p.qty = Math.max(0, p.qty + d);
-      saveUserData(); renderTab();
+
+    function openProductModal(id = null, defaultQty = 1) {
+      const m = document.getElementById("productModal");
+      document.getElementById("brandsDatalist").innerHTML = ALL_BRANDS.map(b => `<option value="${esc(b.n)}">`).join("");
+      if (id) {
+        const p = state.products.find(x => x.id === id); if (!p) return;
+        document.getElementById("prodModalTitle").textContent = "Modifier mon produit";
+        document.getElementById("pId").value = p.id;
+        document.getElementById("pName").value = p.name;
+        document.getElementById("pBrand").value = p.brand;
+        document.getElementById("pCat").value = p.cat;
+        document.getElementById("pPrice").value = p.price || 0;
+        document.getElementById("pQty").value = String(Math.min(3, p.qty || 0));
+        document.getElementById("pShade").value = p.shade || "";
+        document.getElementById("pColor").value = p.color || "#e887a3";
+        document.getElementById("pShape").value = p.shape || inferShape(p.cat);
+        document.getElementById("pImg").value = p.img || "";
+        document.getElementById("pNote").value = p.note || "";
+        document.getElementById("pSensitive").checked = !!p.sensitive;
+        document.getElementById("pEssential").checked = !!p.essential;
+        document.getElementById("pBudget").checked = !!p.isBudget;
+      } else {
+        document.getElementById("prodModalTitle").textContent = defaultQty === 0 ? "Ajouter à racheter" : "Ajouter un produit";
+        document.getElementById("pId").value = "";
+        document.getElementById("pName").value = "";
+        document.getElementById("pBrand").value = "";
+        document.getElementById("pCat").value = "Crème";
+        document.getElementById("pPrice").value = "15";
+        document.getElementById("pQty").value = String(defaultQty);
+        document.getElementById("pShade").value = "";
+        document.getElementById("pColor").value = "#e887a3";
+        document.getElementById("pShape").value = "tube";
+        document.getElementById("pImg").value = "";
+        document.getElementById("pNote").value = "";
+        document.getElementById("pSensitive").checked = false;
+        document.getElementById("pEssential").checked = false;
+        document.getElementById("pBudget").checked = false;
+      }
+      refreshModalPhotoPreview();
+      m.classList.add("show");
     }
-    function toggleEssential(id) {
-      const p = state.products.find(x => x.id === id); if (!p) return;
-      p.essential = !p.essential;
-      saveUserData(); renderTab();
+
+    function refreshModalPhotoPreview() {
+      const val = document.getElementById("pImg").value;
+      const prev = document.getElementById("pImgPreview");
+      const btnRem = document.getElementById("btnRemovePhoto");
+      if (val) {
+        prev.innerHTML = `<img src="${val}" style="width:100%;max-height:140px;object-fit:cover;border-radius:14px;" />`;
+        btnRem.style.display = "inline-flex";
+      } else {
+        prev.innerHTML = ""; btnRem.style.display = "none";
+      }
+    }
+    function clearProdPhoto() { document.getElementById("pImg").value = ""; document.getElementById("pImgFile").value = ""; refreshModalPhotoPreview(); }
+
+    function compressPhoto(file, maxW, cb) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          cb(c.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => cb(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleProdFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      compressPhoto(f, 480, dataUrl => {
+        document.getElementById("pImg").value = dataUrl;
+        refreshModalPhotoPreview();
+        showToast("📷 Photo ajoutée ✓");
+      });
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("pId").value || ("p_" + Date.now());
+      const cat = document.getElementById("pCat").value;
+      const obj = {
+        id,
+        name: document.getElementById("pName").value.trim(),
+        brand: document.getElementById("pBrand").value.trim(),
+        cat,
+        price: parseFloat(document.getElementById("pPrice").value) || 0,
+        qty: Math.max(0, parseInt(document.getElementById("pQty").value, 10) || 0),
+        shade: document.getElementById("pShade").value.trim(),
+        color: document.getElementById("pColor").value,
+        shape: document.getElementById("pShape").value || inferShape(cat),
+        img: document.getElementById("pImg").value.trim(),
+        note: document.getElementById("pNote").value.trim(),
+        sensitive: document.getElementById("pSensitive").checked,
+        essential: document.getElementById("pEssential").checked,
+        isBudget: document.getElementById("pBudget").checked
+      };
+      const idx = state.products.findIndex(x => x.id === id);
+      if (idx >= 0) state.products[idx] = { ...state.products[idx], ...obj };
+      else state.products.unshift(obj);
+      saveData(); closeModal("productModal"); renderTab();
+      showToast("✓ Produit enregistré !");
     }
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     function uploadLookPhoto(e) {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { state.looks = [{ img: r.result, tags: [] }]; saveUserData(); renderTab(); };
-      r.readAsDataURL(f);
+      compressPhoto(f, 680, dataUrl => {
+        state.looks = [{ img: dataUrl, tags: [] }];
+        saveData(); renderTab();
+        showToast("📸 Photo importée ! Clique dessus pour ajouter tes produits.");
+      });
     }
-    function clearLook() { state.looks = []; saveUserData(); renderTab(); }
+    function clearLook() { state.looks = []; saveData(); renderTab(); }
     function onLookClick(e) {
       const rect = document.getElementById("lookStage").getBoundingClientRect();
       const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 8, 92);
@@ -919,7 +2251,7 @@
       const ly = clamp(y - 10, 12, 88);
       pendingPoint = { x, y, lx, ly };
       document.getElementById("tagProdSelect").innerHTML =
-        `<option value="">— Choisir un produit —</option>` +
+        `<option value="">— Choisir dans ma trousse —</option>` +
         state.products.map(p => `<option value="${esc(p.name)}">${esc(p.brand)} — ${esc(p.name)}</option>`).join("");
       document.getElementById("tagCustomLabel").value = "";
       document.getElementById("tagModal").classList.add("show");
@@ -929,18 +2261,92 @@
       const label = document.getElementById("tagCustomLabel").value.trim() || document.getElementById("tagProdSelect").value;
       if (!label) return;
       state.looks[0].tags.push({ ...pendingPoint, label });
-      saveUserData(); closeModal("tagModal"); renderTab();
+      saveData(); closeModal("tagModal"); renderTab();
     }
     function delTag(i) {
       if (!state.looks[0]) return;
       state.looks[0].tags.splice(i, 1);
-      saveUserData(); renderTab();
+      saveData(); renderTab();
     }
 
+    // =========================================================================
+    // 10. MISES À JOUR 100 % AUTOMATIQUES (SANS RIEN FAIRE POUR TA MAMAN !)
+    // =========================================================================
+    const APP_VERSION = "2.0";
+
+    function compareVersions(a, b) {
+      const pa = String(a || "0").split(".").map(n => parseInt(n, 10) || 0);
+      const pb = String(b || "0").split(".").map(n => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+        if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+      }
+      return 0;
+    }
+
+    async function checkGlowBagAutoUpdate(manual) {
+      if (location.protocol !== "http:" && location.protocol !== "https:") {
+        if (manual) showToast("GlowBag v" + APP_VERSION + " est à jour ✓");
+        return;
+      }
+      try {
+        const baseUrl = location.origin + location.pathname;
+        const resp = await fetch(baseUrl + "?vcheck=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("http");
+        const html = await resp.text();
+        const match = html.match(/<meta\s+name="glowbag-version"\s+content="([^"]+)"/i);
+        const remoteVer = match ? match[1].trim() : "";
+        if (remoteVer && compareVersions(remoteVer, APP_VERSION) > 0) {
+          const guardKey = "glowbag_reloaded_" + remoteVer;
+          if (sessionStorage.getItem(guardKey) === "1" && !manual) return;
+          sessionStorage.setItem(guardKey, "1");
+          showToast("✨ Mise à jour GlowBag v" + remoteVer + " en cours...");
+          setTimeout(() => {
+            const u = new URL(location.href);
+            u.searchParams.set("v", remoteVer);
+            location.replace(u.toString());
+          }, 1400);
+        } else if (manual) {
+          showToast("GlowBag v" + APP_VERSION + " est déjà à jour ✨");
+        }
+      } catch (e) {
+        if (manual) showToast("Vérification impossible (hors-ligne)");
+      }
+    }
+
+    setTimeout(() => checkGlowBagAutoUpdate(false), 2500);
+    setInterval(() => checkGlowBagAutoUpdate(false), 300000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkGlowBagAutoUpdate(false);
+    });
+
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+
     (function init() {
-      const savedSession = safeGet("glowbag_session", null);
-      if (savedSession) { currentUser = savedSession; enterApp(); }
-      else { applyTheme(); }
+      initGlitterBackground();
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch {}
+      applyAppearance();
+
+      let handled = false;
+      if (gbAuth) {
+        gbAuth.onAuthStateChanged(user => {
+          if (handled) return;
+          handled = true;
+          if (user) {
+            gbUser = user;
+            if (user.displayName) state.ownerName = user.displayName;
+            enterApp(true);
+          } else if (localStorage.getItem("glowbag_guest") === "1") {
+            continueOffline();
+          }
+        });
+      } else if (localStorage.getItem("glowbag_guest") === "1") {
+        continueOffline();
+      }
     })();
   </script>
 </body>
