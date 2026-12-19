@@ -6,12 +6,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="glowbag-version" content="2.6" />
+  <meta name="glowbag-version" content="2.7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="GlowBag" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" id="metaThemeColor" content="#fff3f7" />
   <title>GlowBag — Ma Trousse Beauté &amp; Skincare</title>
+  <link rel="manifest" href="./glowbag.webmanifest" />
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./icon.png?v=3" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -443,6 +444,20 @@
     }
     .bag-opt.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
 
+    @keyframes notifPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); transform: scale(1); }
+      50% { box-shadow: 0 0 0 9px rgba(216,74,124,0); transform: scale(1.03); }
+    }
+    .notif-cta-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none;
+      animation: notifPulse 2.2s ease-in-out infinite;
+    }
+    .notif-cta-btn.enabled {
+      background: var(--ok-soft); color: var(--ok);
+      animation: none; box-shadow: none;
+    }
+
     /* ÉCRAN BLOQUANT MISE À JOUR OBLIGATOIRE */
     #forceUpdateModal {
       position: fixed; inset: 0; z-index: 9999;
@@ -810,6 +825,7 @@
         <button class="nav-item" data-tab="budget" onclick="goTab('budget')"><span>💎 Petit Budget</span><span class="badge" id="bdg-budget">0</span></button>
         <button class="nav-item" data-tab="astuces" onclick="goTab('astuces')"><span>✨ Astuces</span></button>
         <button class="nav-item" data-tab="looks" onclick="goTab('looks')"><span>📸 Mes Looks</span><span class="badge" id="bdg-looks">0</span></button>
+        <button class="nav-item" data-tab="compte" onclick="goTab('compte')"><span>👤 Mon Compte</span></button>
 
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;">
           <button class="btn btn-primary" onclick="openProductModal()">+ Ajouter un produit</button>
@@ -830,9 +846,10 @@
           </div>
           <div class="topbar-actions">
             <span class="sync-pill" id="syncBadge">☁️ Sync</span>
+            <button class="btn btn-sm notif-cta-btn" onclick="openNotifModal()" id="topNotifBtn" title="Notifications &amp; Sons">🔔 Activer notifs</button>
             <button class="btn btn-sm" onclick="toggleFontSize()" id="fontBtn" title="Agrandir le texte">A+ Grand</button>
             <button class="btn icon-btn" onclick="openThemeModal()" title="Thèmes paillettes">✨</button>
-            <button class="btn icon-btn" onclick="toggleMode()" id="modeBtn" title="Clair / Sombre">🌙</button>
+            <button class="btn icon-btn" onclick="goTab('compte')" id="topAccountBtn" title="Mon Compte">👤</button>
           </div>
         </div>
 
@@ -1026,6 +1043,59 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;">
         <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('bagModal');openThemeModal()">🎨 Changer la couleur</button>
         <button type="button" class="btn btn-primary" onclick="closeModal('bagModal');showToast('👜 Trousse enregistrée !')">J'adore ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROPOSITION D'ACTIVER LES NOTIFICATIONS DÈS LA CONNEXION / CRÉATION -->
+  <div class="modal-backdrop" id="notifWelcomeModal">
+    <div class="modal" style="text-align:center;max-width:420px;">
+      <div style="font-size:48px;margin-bottom:6px;">🔔✨</div>
+      <h2 style="margin:0 0 8px;">Activer les notifications ?</h2>
+      <p style="margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5;">
+        Active les notifications pour recevoir une alerte <strong>même sur ton écran verrouillé</strong> dès qu'une mise à jour ou une nouveauté est disponible sur GlowBag !
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-primary" style="width:100%;font-size:15px;padding:13px 18px;" onclick="acceptWelcomeNotifs()">🔔 Oui, activer les notifications !</button>
+        <button type="button" class="btn btn-sm" style="background:transparent;border:none;color:var(--muted);box-shadow:none;" onclick="dismissWelcomeNotifs()">Plus tard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE NOTIFICATIONS, SONS & TEST ÉCRAN VERROUILLÉ -->
+  <div class="modal-backdrop" id="notifModal">
+    <div class="modal" style="max-width:430px;">
+      <h2>🔔 Notifications &amp; Sons</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--accent-soft);gap:10px;margin-bottom:14px;">
+        <div>
+          <strong style="display:block;font-size:14px;">Statut écran verrouillé</strong>
+          <span id="notifModalStatus" style="font-size:12px;color:var(--muted);">Non activées</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="notifModalToggleBtn" onclick="enableUpdateNotifications()">Activer</button>
+      </div>
+
+      <label>🎵 Son spécial des notifications</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="gbNotifSound" onchange="setNotifSound(this.value)" style="flex:1;">
+          <option value="harpe">✨ Harpe Douce</option>
+          <option value="paillettes">💎 Paillettes Magiques</option>
+          <option value="clochette">🔔 Clochette Cristalline</option>
+          <option value="carillon">🎵 Carillon Chic</option>
+          <option value="goutte">🌸 Goutte Zen</option>
+          <option value="silent">🔇 Silencieux</option>
+        </select>
+        <button type="button" class="btn btn-soft btn-sm" onclick="playGlowSound()" title="Écouter le son">🔊 Écouter</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+        <button type="button" class="btn btn-soft" onclick="testLockscreenPush()">🧪 Tester une notif écran verrouillé (5s)</button>
+        <button type="button" class="btn btn-sm" onclick="checkGlowBagAutoUpdate(true)">🔄 Vérifier les mises à jour (v<span id="notifVerSpan">2.7</span>)</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.45;">
+        💡 Sur iPhone, ajoute bien GlowBag <strong>« Sur l'écran d'accueil »</strong> via Safari pour que les notifications arrivent sur l'écran verrouillé.
+      </p>
+      <div style="text-align:right;margin-top:14px;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('notifModal')">Fermer</button>
       </div>
     </div>
   </div>
@@ -1879,6 +1949,9 @@
       } else {
         setSyncPill("💾 Sur cet appareil", false);
       }
+      updateTopNotifBtn();
+      maybePromptNotifsOnEntry();
+      setTimeout(() => subscribeGlowPushIfGranted(), 3000);
     }
 
     // =========================================================================
@@ -2092,8 +2165,9 @@
         catalogue: ["Catalogue Sephora & Pharmacie", CATALOG.length + " produits et " + ALL_BRANDS.length + " marques avec prix"],
         stock: ["Gestion du Stock 📦", "Séparé clairement : En stock vs À racheter"],
         budget: ["Petit Budget & Dupes 💎", "Les meilleures pépites pas chères & dupes de luxe"],
-        astuces: ["Astuces Make-Up ✨", "Conseils faciles, ordre d'application & réglages"],
-        looks: ["Mes Looks 📸", "Importe tes photos et pointe les produits utilisés"]
+        astuces: ["Astuces Make-Up ✨", "Toutes les techniques faciles pour un maquillage lumineux"],
+        looks: ["Mes Looks 📸", "Importe tes photos et pointe les produits utilisés"],
+        compte: ["Mon Compte 👤", "Ton profil, tes réglages, notifications et déconnexion"]
       };
       document.getElementById("pageTitle").textContent = titles[tab][0];
       document.getElementById("pageSub").textContent = titles[tab][1];
@@ -2727,7 +2801,7 @@
         `;
       }
 
-      // === 6. ASTUCES MAKE-UP & RÉGLAGES (SÉPARÉ DE LOOKS) ===
+      // === 6. ASTUCES MAKE-UP UNIQUEMENT ===
       else if (currentTab === "astuces") {
         box.innerHTML = `
           <div class="hero-banner">
@@ -2747,22 +2821,6 @@
                 <ul class="tip-list">${card.items.map(it => `<li>${it}</li>`).join("")}</ul>
               </div>
             `).join("")}
-          </div>
-
-          <div class="glass" style="padding:18px;">
-            <h2 style="margin:0 0 10px;font-size:calc(18px * var(--font-scale));">⚙️ Réglages &amp; Compte</h2>
-            <label>Ton prénom affiché</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="ownerNameInput" value="${esc(state.ownerName || 'Maman')}" style="flex:1;min-width:160px;" />
-              <button class="btn btn-primary btn-sm" onclick="saveOwnerName()">Enregistrer</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-              <button class="btn btn-soft btn-sm" onclick="toggleFontSize()">🔎 Texte : ${state.font === 'large' ? 'Grand' : 'Normal'}</button>
-              <button class="btn btn-soft btn-sm" onclick="openThemeModal()">✨ Thèmes paillettes (16)</button>
-              <button class="btn btn-soft btn-sm" onclick="enableUpdateNotifications()">🔔 Notifs mise à jour</button>
-              <button class="btn btn-soft btn-sm" onclick="checkGlowBagAutoUpdate(true)">🔄 Mise à jour (v${APP_VERSION})</button>
-              <button class="btn btn-danger btn-sm" onclick="logout()">↪ Changer de compte / Déconnexion</button>
-            </div>
           </div>
         `;
       }
@@ -2793,6 +2851,66 @@
               ${(look.tags || []).map((t, i) => `<div class="look-tag" style="left:${t.lx}%;top:${t.ly}%;" onclick="event.stopPropagation();delTag(${i})">${esc(t.label)} ×</div>`).join("")}
             </div>
           ` : `<div class="glass empty"><div class="emoji">📸</div><p style="font-weight:800;margin:0 0 6px;">Aucun look enregistré pour l'instant</p><p style="margin:0;">Prends-toi en photo ou choisis un selfie maquillé pour te souvenir exactement des produits utilisés !</p></div>`}
+        `;
+      }
+
+      // === 8. ONGLET DÉDIÉ MON COMPTE (PROFIL, NOTIFS, THÈMES & DÉCONNEXION) ===
+      else if (currentTab === "compte") {
+        const inBagCnt = state.products.filter(x => x.qty > 0).length;
+        const indispCnt = state.products.filter(x => x.qty > 0 && x.essential).length;
+        const buyCnt = state.products.filter(x => x.qty === 0).length;
+        const accountIdLabel = gbUser && gbUser.email
+          ? (gbUser.email.endsWith("@phone.glowbag.app") ? "📱 " + gbUser.email.split("@")[0] : gbUser.email)
+          : "Mode local (sans compte Cloud)";
+
+        box.innerHTML = `
+          <div class="hero-banner">
+            <div>
+              <h2>👤 Bonjour ${esc(state.ownerName || "Maman")} !</h2>
+              <p>${esc(accountIdLabel)} • ${gbUser ? "☁️ Synchronisé sur tous tes appareils" : "💾 Enregistré sur cet appareil"}</p>
+            </div>
+            <div class="hero-stats">
+              <span class="hero-pill">👜 ${inBagCnt} produits</span>
+              <span class="hero-pill">⭐ ${indispCnt} indispensables</span>
+              <span class="hero-pill">🛒 ${buyCnt} à racheter</span>
+            </div>
+          </div>
+
+          <div class="tips-grid">
+            <div class="glass tip-card">
+              <h3>👤 Mon Prénom</h3>
+              <label style="margin-top:0;">Prénom affiché dans l'application</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="ownerNameInput" value="${esc(state.ownerName || 'Maman')}" style="flex:1;min-width:150px;" />
+                <button class="btn btn-primary btn-sm" onclick="saveOwnerName()">Enregistrer</button>
+              </div>
+            </div>
+
+            <div class="glass tip-card">
+              <h3>🔔 Notifications &amp; Sons</h3>
+              <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Choisis ton son préféré et active les alertes sur l'écran verrouillé pour ne rater aucune mise à jour.</p>
+              <button class="btn btn-primary" style="width:100%;" onclick="openNotifModal()">🔔 Régler mes notifications &amp; sons</button>
+            </div>
+
+            <div class="glass tip-card">
+              <h3>🎨 Apparence &amp; Confort</h3>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-soft" onclick="toggleFontSize()">🔎 Taille du texte : ${state.font === 'large' ? 'Grand' : 'Normal'}</button>
+                <button class="btn btn-soft" onclick="openThemeModal()">✨ Choisir un thème paillettes (16)</button>
+                <button class="btn btn-soft" onclick="toggleMode()">${state.mode === 'dark' ? '☀️ Passer en Mode Clair' : '🌙 Passer en Mode Sombre'}</button>
+                <button class="btn btn-soft" onclick="openBagModal()">🎀 Personnaliser ma trousse</button>
+              </div>
+            </div>
+
+            <div class="glass tip-card">
+              <h3>🔄 Mises à jour &amp; Connexion</h3>
+              <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Version actuelle : <strong>GlowBag v${APP_VERSION}</strong></p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-soft" onclick="checkGlowBagAutoUpdate(true)">🔄 Vérifier les mises à jour</button>
+                <button class="btn btn-danger" onclick="logout()">↪ Se déconnecter / Changer de compte</button>
+              </div>
+            </div>
+          </div>
         `;
       }
     }
@@ -3313,10 +3431,229 @@
     }
 
     // =========================================================================
-    // 10. MISE À JOUR OBLIGATOIRE + NOTIFICATION DE MISE À JOUR
+    // 10. NOTIFICATIONS WEB PUSH (ÉCRAN VERROUILLÉ) + SONS + MÀJ OBLIGATOIRE
     // =========================================================================
-    const APP_VERSION = "2.6";
+    const APP_VERSION = "2.7";
+    const GB_VAPID_PUBLIC_KEY = "BJnAmsUmyXniYHIqKGRtVjlNN4YQYDAOgnGKB5l1Xfrydzlj7xw-WbeEy_ekd_QagKq1n9m5HB6g1X85QPls014";
+    const GB_PUSH_WORKER_URL = "https://contently-push.emma-balcaen22.workers.dev/";
+    let gbSwReg = null;
     let pendingRemoteVersion = "";
+    let gbAudioCtx = null;
+
+    function getGbAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!gbAudioCtx) gbAudioCtx = new Ctx();
+      if (gbAudioCtx.state === "suspended") gbAudioCtx.resume().catch(() => {});
+      return gbAudioCtx;
+    }
+    document.addEventListener("pointerdown", function unlockGbAudio() {
+      getGbAudio();
+      document.removeEventListener("pointerdown", unlockGbAudio);
+    }, { passive: true });
+
+    function playGbTone(ctx, freq, delay, dur, peak, type) {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function playGlowSound(forcedStyle) {
+      const style = forcedStyle || localStorage.getItem("glowbag_notif_sound") || "harpe";
+      if (style === "silent") return;
+      const ctx = getGbAudio();
+      if (!ctx) return;
+      if (style === "paillettes") {
+        [1046.5, 1318.5, 1568.0, 2093.0, 2637.0].forEach((f, i) => playGbTone(ctx, f, i * 0.06, 0.35, 0.11, "sine"));
+      } else if (style === "clochette") {
+        playGbTone(ctx, 783.99, 0, 0.42, 0.14, "sine");
+        playGbTone(ctx, 1046.5, 0.14, 0.55, 0.15, "sine");
+      } else if (style === "carillon") {
+        playGbTone(ctx, 659.25, 0, 0.45, 0.13, "sine");
+        playGbTone(ctx, 880.0, 0.12, 0.5, 0.13, "triangle");
+        playGbTone(ctx, 1318.5, 0.25, 0.6, 0.12, "sine");
+      } else if (style === "goutte") {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.35);
+      } else {
+        playGbTone(ctx, 587.33, 0, 0.45, 0.12, "sine");
+        playGbTone(ctx, 739.99, 0.08, 0.48, 0.12, "sine");
+        playGbTone(ctx, 880.0, 0.16, 0.52, 0.13, "sine");
+        playGbTone(ctx, 1174.66, 0.24, 0.65, 0.11, "triangle");
+      }
+    }
+
+    function setNotifSound(val) {
+      try { localStorage.setItem("glowbag_notif_sound", val); } catch {}
+      playGlowSound(val);
+    }
+
+    function urlB64ToU8(b64) {
+      const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+      const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    async function ensureGlowSW() {
+      if (!("serviceWorker" in navigator)) return null;
+      if (location.protocol !== "https:" && location.hostname !== "localhost") return null;
+      if (gbSwReg) return gbSwReg;
+      try {
+        gbSwReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
+        return gbSwReg;
+      } catch { return null; }
+    }
+    ensureGlowSW();
+
+    async function subscribeGlowPushIfGranted() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return null;
+      const reg = await ensureGlowSW();
+      if (!reg || !reg.pushManager) return null;
+      try {
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlB64ToU8(GB_VAPID_PUBLIC_KEY)
+          });
+        }
+        const subJson = sub.toJSON ? sub.toJSON() : JSON.parse(JSON.stringify(sub));
+        if (gbUser && gbDb && subJson && subJson.endpoint) {
+          gbDb.collection("glowbag_users").doc(gbUser.uid).set({ pushSub: subJson, pushUpdatedAt: Date.now() }, { merge: true }).catch(() => {});
+        }
+        return subJson;
+      } catch { return null; }
+    }
+
+    async function sendGlowPush(title, body) {
+      const sub = await subscribeGlowPushIfGranted();
+      if (sub && GB_PUSH_WORKER_URL) {
+        try {
+          const r = await fetch(GB_PUSH_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              subscriptions: [sub],
+              title: title || "GlowBag ✨",
+              body: body || "Coucou ! Tes notifications GlowBag fonctionnent !",
+              url: location.origin + location.pathname,
+              tag: "glowbag-" + Date.now()
+            })
+          });
+          const j = await r.json();
+          if (j && j.sent > 0) return { ok: true, mode: "push" };
+        } catch {}
+      }
+      const reg = await ensureGlowSW();
+      if (reg && reg.showNotification) {
+        try {
+          await reg.showNotification(title || "GlowBag ✨", { body: body || "", icon: "./icon.png?v=3" });
+          return { ok: true, mode: "sw" };
+        } catch {}
+      }
+      try {
+        new Notification(title || "GlowBag ✨", { body: body || "", icon: "./icon.png?v=3" });
+        return { ok: true, mode: "local" };
+      } catch {}
+      return { ok: false, reason: "Ajoute GlowBag sur l'écran d'accueil iPhone" };
+    }
+
+    function updateTopNotifBtn() {
+      const btn = document.getElementById("topNotifBtn");
+      const st = document.getElementById("notifModalStatus");
+      const mBtn = document.getElementById("notifModalToggleBtn");
+      const granted = ("Notification" in window && Notification.permission === "granted");
+      if (btn) {
+        btn.classList.toggle("enabled", granted);
+        btn.textContent = granted ? "🔔 Notifs ✓" : "🔔 Activer notifs";
+      }
+      if (st) st.textContent = granted ? "Activées ✓ (écran verrouillé prêt)" : "Non activées — clique pour activer";
+      if (mBtn) mBtn.textContent = granted ? "Activées ✓" : "Activer";
+    }
+
+    function openNotifModal() {
+      updateTopNotifBtn();
+      const sel = document.getElementById("gbNotifSound");
+      if (sel) sel.value = localStorage.getItem("glowbag_notif_sound") || "harpe";
+      const vs = document.getElementById("notifVerSpan");
+      if (vs) vs.textContent = APP_VERSION;
+      document.getElementById("notifModal").classList.add("show");
+    }
+
+    function maybePromptNotifsOnEntry() {
+      if ("Notification" in window && Notification.permission === "granted") return;
+      try { if (localStorage.getItem("glowbag_notif_prompted") === "1") return; } catch {}
+      setTimeout(() => {
+        const m = document.getElementById("notifWelcomeModal");
+        if (m) m.classList.add("show");
+      }, 900);
+    }
+
+    async function acceptWelcomeNotifs() {
+      try { localStorage.setItem("glowbag_notif_prompted", "1"); } catch {}
+      closeModal("notifWelcomeModal");
+      await enableUpdateNotifications();
+    }
+
+    function dismissWelcomeNotifs() {
+      try { localStorage.setItem("glowbag_notif_prompted", "1"); } catch {}
+      closeModal("notifWelcomeModal");
+    }
+
+    async function enableUpdateNotifications() {
+      if (!("Notification" in window)) {
+        showToast("Sur iPhone, ajoute GlowBag « Sur l'écran d'accueil » via Safari pour activer les notifications !");
+        return;
+      }
+      try {
+        const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+        updateTopNotifBtn();
+        if (perm === "granted") {
+          try { localStorage.setItem("glowbag_notif_prompted", "1"); } catch {}
+          playGlowSound();
+          const res = await sendGlowPush("GlowBag ✨", "Super ! Tes notifications écran verrouillé sont activées 💖");
+          showToast(res.ok ? "🔔 Notifications activées & vérifiées ✓" : "🔔 Notifications activées ✓");
+        } else {
+          showToast("Autorise les notifications dans Réglages > Notifications > GlowBag");
+        }
+      } catch {
+        showToast("Notifications non disponibles ici");
+      }
+    }
+
+    function testLockscreenPush() {
+      if (!("Notification" in window) || Notification.permission !== "granted") {
+        enableUpdateNotifications();
+        return;
+      }
+      closeModal("notifModal");
+      showToast("Notif de test dans 5s — verrouille ton écran pour voir ! 🔒");
+      setTimeout(async () => {
+        playGlowSound();
+        const r = await sendGlowPush("GlowBag ✨", "Coucou ! Tes notifications sur écran verrouillé fonctionnent parfaitement 💖");
+        if (!r.ok) showToast(r.reason);
+      }, 5000);
+    }
 
     function compareVersions(a, b) {
       const pa = String(a || "0").split(".").map(n => parseInt(n, 10) || 0);
@@ -3329,35 +3666,13 @@
       return 0;
     }
 
-    async function enableUpdateNotifications() {
-      if (!("Notification" in window)) {
-        showToast("Ajoute GlowBag sur l'écran d'accueil pour activer les notifs !");
-        return;
-      }
-      try {
-        const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
-        if (perm === "granted") {
-          showToast("🔔 Notifications de mise à jour activées ✓");
-          try { new Notification("GlowBag ✨", { body: "Tu seras prévenue dès qu'une mise à jour sera prête !" }); } catch {}
-        } else {
-          showToast("Notifications refusées dans les réglages");
-        }
-      } catch {
-        showToast("Notifications non disponibles ici");
-      }
-    }
-
     function notifyNewUpdate(remoteVer) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const key = "glowbag_notified_" + remoteVer;
       if (sessionStorage.getItem(key) === "1") return;
       sessionStorage.setItem(key, "1");
-      try {
-        new Notification("GlowBag ✨ — Mise à jour v" + remoteVer, {
-          body: "Une nouvelle version de GlowBag est prête ! Ouvre l'application pour la mettre à jour.",
-          icon: "./icon.png?v=3"
-        });
-      } catch {}
+      playGlowSound();
+      sendGlowPush("GlowBag ✨ — Mise à jour v" + remoteVer, "Une nouvelle version de GlowBag est prête ! Ouvre l'application pour la mettre à jour.");
     }
 
     function showForceUpdateScreen(remoteVer) {
