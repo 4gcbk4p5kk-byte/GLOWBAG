@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="glowbag-version" content="2.7" />
+  <meta name="glowbag-version" content="2.9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="GlowBag" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -719,41 +719,89 @@
     .chat-input-bar { display: flex; gap: 8px; align-items: center; padding: 10px; }
     .chat-input-bar input { flex: 1; min-width: 0; border-radius: 999px; }
 
-    /* Barre secondaire mobile (4 onglets lisibles) */
+    .icon-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-color: transparent;
+      box-shadow: 0 6px 16px var(--accent-soft);
+    }
+
+    /* Barre secondaire mobile épinglée en haut (Aide IA, Astuces, Budget, Looks) */
     .mobile-subbar { display: none; }
+    .mobile-sync-inline { display: none; }
+    .mobile-notif-banner { display: none; }
 
     /* Barre basse mobile : 5 GROS boutons ultra lisibles */
     .bottom-nav { display: none; }
     @media (max-width: 860px) {
       .sidebar { display: none; }
-      .mobile-logo-box { display: block; }
-      .main { padding: 12px 12px 114px; }
+      .mobile-logo-box { display: block; width: 38px; height: 38px; border-radius: 12px; }
+      .main { padding: 10px 12px 136px; }
+      .topbar {
+        flex-wrap: nowrap; align-items: center; gap: 8px;
+        margin-bottom: 10px;
+      }
+      .topbar-left { flex: 1; min-width: 0; gap: 9px; }
+      .topbar-left > div:last-child { min-width: 0; }
+      .topbar-left h1 {
+        font-size: calc(18.5px * var(--font-scale));
+        line-height: 1.15;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .topbar-left p {
+        font-size: 11.5px; margin-top: 1px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .topbar-actions { flex-wrap: nowrap; gap: 6px; flex-shrink: 0; }
+      .hide-mobile { display: none !important; }
+      .icon-btn { width: 38px; height: 38px; min-height: 38px; font-size: 16px; }
+      #topNotifBtn.enabled {
+        width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%;
+        font-size: 16px;
+      }
+      #topNotifBtn:not(.enabled) {
+        padding: 0 10px; min-height: 36px; font-size: 11.5px;
+      }
+      .mobile-sync-inline {
+        display: inline-block; font-size: 10.5px; font-weight: 800; color: var(--ok);
+        margin-left: 4px;
+      }
       .mobile-subbar {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-        margin-bottom: 14px;
+        position: sticky; top: 6px; z-index: 40;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+        margin-bottom: 14px; padding: 5px; border-radius: 20px;
+        background: var(--surface-strong);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
       }
       .msub-btn {
-        border: 1.5px solid var(--border-soft); background: var(--surface-strong); color: var(--text);
-        border-radius: 14px; padding: 9px 4px; font-size: 11.5px; font-weight: 800;
+        border: none; background: transparent; color: var(--muted);
+        border-radius: 15px; padding: 8px 3px; font-size: 11.5px; font-weight: 800;
         cursor: pointer; font-family: inherit; text-align: center;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        transition: .16s ease;
       }
       .msub-btn.active {
         background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        color: #fff; border-color: transparent;
+        color: #fff; box-shadow: 0 5px 12px var(--accent-soft);
       }
       .bottom-nav {
         position: fixed; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; right: 8px; z-index: 50;
-        display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-        padding: 7px 6px; border-radius: 26px;
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+        padding: 7px 5px; border-radius: 26px;
+        background: var(--surface-strong);
       }
       .bnav-btn {
         border: none; background: transparent; color: var(--muted); border-radius: 17px;
-        padding: 7px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        padding: 7px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
         font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+        white-space: nowrap;
       }
       .bnav-btn span.ico { font-size: 20px; line-height: 1; }
       .bnav-btn.active { background: var(--accent-soft); color: var(--accent); }
       .grid { grid-template-columns: 1fr; }
+      .trousse-wrap { margin: 2px 0 14px; }
     }
     @media (min-width: 560px) and (max-width: 860px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
@@ -817,13 +865,13 @@
         </div>
 
         <button class="nav-item active" data-tab="trousse" onclick="goTab('trousse')"><span>👜 Trousse</span><span class="badge" id="bdg-trousse">0</span></button>
-        <button class="nav-item" data-tab="coach" onclick="goTab('coach')"><span>💬 Coach IA</span><span class="badge">IA</span></button>
-        <button class="nav-item" data-tab="sensible" onclick="goTab('sensible')"><span>🌸 Peau Sensible</span><span class="badge" id="bdg-sensible">0</span></button>
         <button class="nav-item" data-tab="skincare" onclick="goTab('skincare')"><span>🧴 Skincare</span><span class="badge" id="bdg-skincare">0</span></button>
+        <button class="nav-item" data-tab="sensible" onclick="goTab('sensible')"><span>🌸 Peau douce</span><span class="badge" id="bdg-sensible">0</span></button>
         <button class="nav-item" data-tab="catalogue" onclick="goTab('catalogue')"><span>🛍️ Catalogue</span><span class="badge" id="bdg-catalogue">0</span></button>
         <button class="nav-item" data-tab="stock" onclick="goTab('stock')"><span>📦 Stock</span><span class="badge" id="bdg-stock">0</span></button>
+        <button class="nav-item" data-tab="coach" onclick="goTab('coach')"><span>💬 Aide IA</span><span class="badge">IA</span></button>
+        <button class="nav-item" data-tab="astuces" onclick="goTab('astuces')"><span>💡 Astuces</span></button>
         <button class="nav-item" data-tab="budget" onclick="goTab('budget')"><span>💎 Petit Budget</span><span class="badge" id="bdg-budget">0</span></button>
-        <button class="nav-item" data-tab="astuces" onclick="goTab('astuces')"><span>✨ Astuces</span></button>
         <button class="nav-item" data-tab="looks" onclick="goTab('looks')"><span>📸 Mes Looks</span><span class="badge" id="bdg-looks">0</span></button>
         <button class="nav-item" data-tab="compte" onclick="goTab('compte')"><span>👤 Mon Compte</span></button>
 
@@ -840,24 +888,24 @@
           <div class="topbar-left">
             <div class="mobile-logo-box" id="mobileLogoSlot"></div>
             <div>
-              <h1 id="pageTitle">Ma Trousse</h1>
-              <p id="pageSub">Clique sur la trousse à paillettes pour l'ouvrir ou la fermer</p>
+              <h1 id="pageTitle">Ma Trousse ✨</h1>
+              <p><span id="pageSub">Ta trousse &amp; tous tes produits</span><span class="mobile-sync-inline" id="mobileSyncBadge">• ☁️</span></p>
             </div>
           </div>
           <div class="topbar-actions">
-            <span class="sync-pill" id="syncBadge">☁️ Sync</span>
-            <button class="btn btn-sm notif-cta-btn" onclick="openNotifModal()" id="topNotifBtn" title="Notifications &amp; Sons">🔔 Activer notifs</button>
-            <button class="btn btn-sm" onclick="toggleFontSize()" id="fontBtn" title="Agrandir le texte">A+ Grand</button>
+            <span class="sync-pill hide-mobile" id="syncBadge">☁️ Sync</span>
+            <button class="btn btn-sm notif-cta-btn" onclick="openNotifModal()" id="topNotifBtn" title="Notifications &amp; Sons">🔔 Notifs</button>
+            <button class="btn btn-sm hide-mobile" onclick="toggleFontSize()" id="fontBtn" title="Agrandir le texte">A+ Grand</button>
             <button class="btn icon-btn" onclick="openThemeModal()" title="Thèmes paillettes">✨</button>
             <button class="btn icon-btn" onclick="goTab('compte')" id="topAccountBtn" title="Mon Compte">👤</button>
           </div>
         </div>
 
-        <!-- Raccourcis mobiles ultra lisibles (Skincare, Budget, Astuces, Looks) -->
+        <!-- Barre d'onglets séparés épinglée en haut sur téléphone (toujours visible) -->
         <div class="mobile-subbar">
-          <button class="msub-btn" data-tab="skincare" onclick="goTab('skincare')">🧴 Skincare</button>
+          <button class="msub-btn" data-tab="coach" onclick="goTab('coach')">💬 Aide IA</button>
+          <button class="msub-btn" data-tab="astuces" onclick="goTab('astuces')">💡 Astuces</button>
           <button class="msub-btn" data-tab="budget" onclick="goTab('budget')">💎 Budget</button>
-          <button class="msub-btn" data-tab="astuces" onclick="goTab('astuces')">✨ Astuces</button>
           <button class="msub-btn" data-tab="looks" onclick="goTab('looks')">📸 Looks</button>
         </div>
 
@@ -865,12 +913,12 @@
       </main>
     </div>
 
-    <!-- Barre basse mobile : 5 gros boutons faciles à toucher -->
+    <!-- Barre basse mobile : 5 gros boutons principaux bien nommés -->
     <nav class="glass bottom-nav">
       <button class="bnav-btn active" data-tab="trousse" onclick="goTab('trousse')"><span class="ico">👜</span>Trousse</button>
-      <button class="bnav-btn" data-tab="coach" onclick="goTab('coach')"><span class="ico">💬</span>Coach IA</button>
-      <button class="bnav-btn" data-tab="sensible" onclick="goTab('sensible')"><span class="ico">🌸</span>Sensible</button>
-      <button class="bnav-btn" data-tab="catalogue" onclick="goTab('catalogue')"><span class="ico">🛍️</span>Sephora</button>
+      <button class="bnav-btn" data-tab="skincare" onclick="goTab('skincare')"><span class="ico">🧴</span>Skincare</button>
+      <button class="bnav-btn" data-tab="sensible" onclick="goTab('sensible')"><span class="ico">🌸</span>Peau douce</button>
+      <button class="bnav-btn" data-tab="catalogue" onclick="goTab('catalogue')"><span class="ico">🛍️</span>Catalogue</button>
       <button class="bnav-btn" data-tab="stock" onclick="goTab('stock')"><span class="ico">📦</span>Stock</button>
     </nav>
   </section>
@@ -1652,10 +1700,16 @@
 
     function setSyncPill(text, ok) {
       const el = document.getElementById("syncBadge");
-      if (!el) return;
-      el.textContent = text;
-      el.style.background = ok ? "var(--ok-soft)" : "var(--warn-soft)";
-      el.style.color = ok ? "var(--ok)" : "var(--text)";
+      if (el) {
+        el.textContent = text;
+        el.style.background = ok ? "var(--ok-soft)" : "var(--warn-soft)";
+        el.style.color = ok ? "var(--ok)" : "var(--text)";
+      }
+      const mel = document.getElementById("mobileSyncBadge");
+      if (mel) {
+        mel.textContent = "• " + text;
+        mel.style.color = ok ? "var(--ok)" : "var(--muted)";
+      }
     }
 
     function saveLocal() {
@@ -1718,6 +1772,7 @@
           syncedMedia[item.key] = item.data;
         }
         setSyncPill("☁️ Sauvegardé", true);
+        if (typeof syncGlowBagStats === "function") syncGlowBagStats(false);
       } catch (err) {
         setSyncPill("💾 Local", false);
       }
@@ -1770,6 +1825,7 @@
           });
           applyCloudDoc(snap.data(), mMap);
           setSyncPill("☁️ Sauvegardé", true);
+          if (typeof syncGlowBagStats === "function") syncGlowBagStats(true);
         } else {
           if (!state.products.length) state.products = createStarterProducts();
           await pushToCloud();
@@ -2157,22 +2213,25 @@
     function goTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".nav-item,.bnav-btn,.msub-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const accBtn = document.getElementById("topAccountBtn");
+      if (accBtn) accBtn.classList.toggle("active", tab === "compte");
       const titles = {
-        trousse: ["Ma Trousse ✨", "Ta trousse à paillettes & tous tes produits"],
-        coach: ["Conseillère Beauté IA 💬", "Explique ton souci : diagnostic + produits conseillés en direct"],
-        sensible: ["Peau Sensible 🌸", "Routine douce à cocher, conseils d'or & soins pharmacie"],
+        trousse: ["Ma Trousse ✨", "Ta trousse à paillettes & tes produits"],
+        coach: ["Aide Beauté IA 💬", "Explique ton souci : diagnostic + produits conseillés"],
+        sensible: ["Peau Douce 🌸", "Routine peau sensible, conseils & soins doux"],
         skincare: ["Mon Skincare 🧴", "Tous tes soins visage classés par étape"],
-        catalogue: ["Catalogue Sephora & Pharmacie", CATALOG.length + " produits et " + ALL_BRANDS.length + " marques avec prix"],
+        catalogue: ["Catalogue Beauté 🛍️", CATALOG.length + " produits & " + ALL_BRANDS.length + " marques avec prix"],
         stock: ["Gestion du Stock 📦", "Séparé clairement : En stock vs À racheter"],
-        budget: ["Petit Budget & Dupes 💎", "Les meilleures pépites pas chères & dupes de luxe"],
-        astuces: ["Astuces Make-Up ✨", "Toutes les techniques faciles pour un maquillage lumineux"],
+        budget: ["Petit Budget 💎", "Les meilleures pépites pas chères & dupes"],
+        astuces: ["Astuces Make-Up 💡", "Techniques simples pour un maquillage lumineux"],
         looks: ["Mes Looks 📸", "Importe tes photos et pointe les produits utilisés"],
-        compte: ["Mon Compte 👤", "Ton profil, tes réglages, notifications et déconnexion"]
+        compte: ["Mon Compte 👤", "Ton profil, taille du texte, notifs & réglages"]
       };
       document.getElementById("pageTitle").textContent = titles[tab][0];
       document.getElementById("pageSub").textContent = titles[tab][1];
       renderTab();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof syncGlowBagStats === "function" && gbUser) syncGlowBagStats(false);
     }
 
     function myProductCardHTML(p) {
@@ -2434,7 +2493,7 @@
                 <div class="grid">${group.map(myProductCardHTML).join("")}</div>`;
             }).join("");
           } else {
-            trousseListHTML = `<div class="glass empty"><div class="emoji">💄</div><p style="font-weight:800;margin:0 0 10px;">Pas encore de maquillage dans ta trousse !</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,'Blush')">+ Ajouter un Blush</button><button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,'Mascara')">+ Ajouter un Mascara</button><button class="btn btn-soft btn-sm" onclick="catFilter='Maquillage';catMakeupCat='Tout';goTab('catalogue')">🛍️ Choisir dans Sephora</button></div></div>`;
+            trousseListHTML = `<div class="glass empty"><div class="emoji">💄</div><p style="font-weight:800;margin:0 0 10px;">Pas encore de maquillage dans ta trousse !</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,'Blush')">+ Ajouter un Blush</button><button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,'Mascara')">+ Ajouter un Mascara</button><button class="btn btn-soft btn-sm" onclick="catFilter='Maquillage';catMakeupCat='Tout';goTab('catalogue')">🛍️ Choisir dans le catalogue</button></div></div>`;
           }
         } else if (items.length) {
           trousseListHTML = `<div class="grid">${items.map(myProductCardHTML).join("")}</div>`;
@@ -2453,10 +2512,8 @@
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;">
-            <button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,trousseFilter==='Maquillage'&&trousseMakeupCat!=='Tout'?trousseMakeupCat:null)">+ Ajouter mon produit</button>
-            <button class="btn btn-soft btn-sm" onclick="trousseOpen=true;trousseFilter='Indispensables';renderTab()">⭐ Mes Indispensables (${totalIndisp})</button>
-            <button class="btn btn-soft btn-sm" onclick="goTab('coach')">💬 Conseillère IA</button>
-            <button class="btn btn-soft btn-sm" onclick="goTab('sensible')">🌸 Peau Sensible</button>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal(null,1,trousseFilter==='Maquillage'&&trousseMakeupCat!=='Tout'?trousseMakeupCat:null)">+ Ajouter un produit</button>
+            <button class="btn btn-soft btn-sm" onclick="trousseOpen=true;trousseFilter='Indispensables';renderTab()">⭐ Indispensables (${totalIndisp})</button>
             ${totalToBuy ? `<button class="btn btn-soft btn-sm" onclick="stockSubTab='racheter';goTab('stock')">🛒 ${totalToBuy} à racheter</button>` : ""}
           </div>
 
@@ -3433,7 +3490,65 @@
     // =========================================================================
     // 10. NOTIFICATIONS WEB PUSH (ÉCRAN VERROUILLÉ) + SONS + MÀJ OBLIGATOIRE
     // =========================================================================
-    const APP_VERSION = "2.7";
+    const APP_VERSION = "2.9";
+
+    // Statistiques d'activité anonymisées GlowBag (zéro donnée personnelle)
+    let gbLastStatsTs = 0;
+    let gbVisitCounted = false;
+    function detectGbDevice() {
+      const ua = navigator.userAgent || "";
+      if (/iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iPad";
+      if (/iPhone|iPod/i.test(ua)) return "iPhone";
+      if (/Android/i.test(ua)) return "Android";
+      return "Mac / PC";
+    }
+    async function syncGlowBagStats(force) {
+      if (!gbDb || !gbUser) return;
+      const now = Date.now();
+      if (!force && now - gbLastStatsTs < 15000) return;
+      gbLastStatsTs = now;
+      try {
+        const firstWord = String(state.ownerName || "Membre").trim().split(/\s+/)[0].slice(0, 24) || "Membre";
+        const isStandalone = Boolean(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
+        const notifOn = Boolean("Notification" in window && Notification.permission === "granted");
+        const createdKey = "glowbag_first_seen_" + gbUser.uid;
+        let firstSeen = parseInt(localStorage.getItem(createdKey) || "0", 10) || 0;
+        if (!firstSeen) { firstSeen = now; try { localStorage.setItem(createdKey, String(firstSeen)); } catch {} }
+        const bs = getBagStyle();
+        const prods = Array.isArray(state.products) ? state.products : [];
+        const payload = {
+          firstName: firstWord,
+          createdAt: firstSeen,
+          lastActiveAt: now,
+          inStockCount: prods.filter(p => (Number(p.qty) || 0) > 0).length,
+          toBuyCount: prods.filter(p => (Number(p.qty) || 0) === 0).length,
+          essentialsCount: prods.filter(p => p.essential).length,
+          skincareCount: prods.filter(p => SKINCARE_CATS.includes(p.cat)).length,
+          looksCount: Array.isArray(state.looks) ? state.looks.length : 0,
+          bagFormat: bs.format || "pochette",
+          bagMaterial: bs.material || "paillettes",
+          notifEnabled: notifOn,
+          notifSound: localStorage.getItem("glowbag_notif_sound") || "harpe",
+          lastTab: currentTab || "trousse",
+          appVersion: APP_VERSION,
+          theme: state.theme || "rose-glamour",
+          mode: state.mode || "light",
+          font: state.font || "normal",
+          device: detectGbDevice(),
+          standalone: isStandalone
+        };
+        if (!gbVisitCounted) {
+          gbVisitCounted = true;
+          if (firebase && firebase.firestore && firebase.firestore.FieldValue) {
+            payload.visitsCount = firebase.firestore.FieldValue.increment(1);
+          }
+        }
+        await gbDb.collection("glowbag_stats").doc(gbUser.uid).set(payload, { merge: true });
+      } catch (e) {}
+    }
+    setTimeout(() => { if (gbUser) syncGlowBagStats(true); }, 2800);
+    setInterval(() => { if (document.visibilityState === "visible" && gbUser) syncGlowBagStats(true); }, 90000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && gbUser) syncGlowBagStats(true); });
     const GB_VAPID_PUBLIC_KEY = "BJnAmsUmyXniYHIqKGRtVjlNN4YQYDAOgnGKB5l1Xfrydzlj7xw-WbeEy_ekd_QagKq1n9m5HB6g1X85QPls014";
     const GB_PUSH_WORKER_URL = "https://contently-push.emma-balcaen22.workers.dev/";
     let gbSwReg = null;
@@ -3585,7 +3700,8 @@
       const granted = ("Notification" in window && Notification.permission === "granted");
       if (btn) {
         btn.classList.toggle("enabled", granted);
-        btn.textContent = granted ? "🔔 Notifs ✓" : "🔔 Activer notifs";
+        const isMob = window.innerWidth <= 860;
+        btn.textContent = granted ? (isMob ? "🔔" : "🔔 Notifs ✓") : (isMob ? "🔔 Notifs" : "🔔 Activer notifs");
       }
       if (st) st.textContent = granted ? "Activées ✓ (écran verrouillé prêt)" : "Non activées — clique pour activer";
       if (mBtn) mBtn.textContent = granted ? "Activées ✓" : "Activer";
